@@ -260,7 +260,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   <section class="sec" aria-labelledby="h8">
     <div class="sec-h"><span class="n">08</span><h2 id="h8">Video and references</h2></div>
     <div class="fields">
-      <div class="f wide"><label for="video_teach">Link to a video of you teaching <span class="help">2 to 3 minutes</span></label><input type="text" id="video_teach" name="video_teach" inputmode="url" placeholder="https://"></div>
+      <div class="f wide"><label for="video_teach">Video of you teaching <span class="help">2 to 3 minutes. Attach the file to your email, or paste a link here</span></label><input type="text" id="video_teach" name="video_teach" inputmode="url" placeholder="https://"></div>
       <div class="f wide"><label for="video_play">Link to a video of you playing <span class="help">optional</span></label><input type="text" id="video_play" name="video_play" inputmode="url" placeholder="https://"></div>
       <div class="f wide"><span style="font-size:14px;font-weight:600">One person who can speak about your work <span class="help">ask them before giving their details</span></span>
         <div class="rows">
@@ -325,6 +325,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .steps>li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;counter-increment:s}
 .steps>li::before{content:counter(s);width:30px;height:30px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font-weight:600;font-size:14px}
 .steps p{margin:3px 0 8px}
+.attach{margin:0 0 8px;padding-left:20px}
+.attach li{margin:4px 0}
 .btn{font:600 16px var(--font);min-height:48px;padding:0 22px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
 .btn:hover{background:#1B2A49}
 .btn:disabled{opacity:.6;cursor:default}
@@ -359,7 +361,13 @@ summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
       <li><div><p>Download your CV as a PDF. Nothing leaves this page until you email it yourself.</p>
         <button type="button" class="btn" id="pdf">Download my CV (PDF)</button>
         <p class="msg" id="msg" role="status" aria-live="polite"></p></div></li>
-      <li><div><p>Attach the PDF to an email to <span class="addr" data-addr></span>. You can attach your certificates too.</p>
+      <li><div><p>Email these three things to <span class="addr" data-addr></span>:</p>
+        <ul class="attach">
+          <li>the PDF you just downloaded</li>
+          <li>your own CV, the one you already have</li>
+          <li>your teaching video, as a file. If it is too large to email, paste a link to it in section 08 before you download the PDF</li>
+        </ul>
+        <p>You can attach your certificates too.</p>
         <a class="btn ghost" id="mail" href="#" hidden>Open my email app</a></div></li>
     </ol>
     <details id="raw"><summary>Problems with the PDF? Send your profile as text</summary>
@@ -610,7 +618,7 @@ function drawSend() {
   const mail = $("mail");
   if (SEND_TO) {
     const subject = "Professional profile: " + (state.name || "");
-    const body = "My professional profile is attached as a PDF.\n\n" + (state.name || "") + "\n" + (state.phone || "");
+    const body = "Attached: my professional profile (PDF), my own CV and my teaching video.\n\n" + (state.name || "") + "\n" + (state.phone || "");
     mail.href = "mailto:" + SEND_TO + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
     mail.hidden = false;
   }
@@ -707,7 +715,7 @@ $("pdf").addEventListener("click", async () => {
     const filename = "LaJunta_CV_" + safe + ".pdf";
     if (inClaude) await downloads.save({filename, data: doc.output("blob")});
     else doc.save(filename);
-    say("msg", "Your PDF is saved as " + filename + ". Now attach it to " + to, true);
+    say("msg", "Your PDF is saved as " + filename + ". Now email it to " + (SEND_TO || "La Junta") + " with your own CV and your teaching video.", true);
   } catch (err) {
     say("msg", err && err.code === "declined" ? "The download was cancelled. Press the button to try again." : "The PDF could not be made." + fallback, false);
   }
