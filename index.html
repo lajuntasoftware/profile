@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RPP professional profile</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="An application form for padel professionals, run by La Junta with the Registro Profesional de Pádel. A candidate fills in contact details, qualifications, coaching and management experience, languages and availability, and the page builds a formatted CV beside the form to download as a PDF and email. Light document-style page with navy text and both organisations' logos. Also called a candidate profile, coach CV form or job application.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a paper form on the left that writes a CV sheet on the right; on a phone the sheet follows the form. Single light theme by choice: both logos need a light ground. */
+:root{
+  color-scheme:light;
+  --ink:#101B31; --muted:#566070; --paper:#F3F0E9; --sheet:#FFFFFF;
+  --line:#DAD5CA; --field:#9A9488; --brass:#7D6124; --ok:#1F6B4A; --warn:#A23B2A;
+  --font:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--font)}
+img{max-width:100%}
+[hidden]{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sheet);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:20px;padding-top:18px;padding-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;font-size:20px}
+.brand img{height:56px;width:auto;display:block}
+.top .rule{width:1px;align-self:stretch;background:var(--line)}
+.top .rpp{height:84px;width:auto;display:block}
+.intro{padding:40px 0 28px;max-width:720px}
+.intro h1{font-size:36px;line-height:1.15;font-weight:600;margin:0 0 14px;text-wrap:balance}
+.intro p{margin:0 0 10px;font-size:17px}
+.intro .small{font-size:15px;color:var(--muted)}
+@media (max-width:560px){.brand img{height:44px}.top .rpp{height:66px}.intro{padding:28px 0 20px}.intro h1{font-size:29px}}
+</style>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand"><img src="lj.png" alt="" width="400" height="586"><span>La Junta</span></div>
+    <span class="rule" aria-hidden="true"></span>
+    <img class="rpp" src="rpp.png" alt="RPP, Registro Profesional de Pádel" >
+  </div>
+</header>
+<div class="wrap">
+  <div class="intro">
+    <h1>Professional profile for padel professionals</h1>
+    <p>La Junta and the Registro Profesional de Pádel use this profile to consider you for coach, sport director and club manager roles at padel clubs in the United States.</p>
+    <p class="small">It takes about 15 minutes. It is not a job offer and it commits you to nothing. Fields marked * are needed to send it.</p>
+  </div>
+</div>
+
+<style>
+.status{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff}
+.status-in{display:flex;align-items:center;gap:14px;min-height:48px;font-size:14px}
+.status .meter{flex:1;max-width:260px;height:6px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
+.status .meter i{display:block;height:100%;width:0;background:#fff;border-radius:3px;transition:width .2s}
+.status .saved{color:rgba(255,255,255,.75);margin-left:auto}
+.status button{font:600 14px var(--font);color:#fff;background:none;border:1px solid rgba(255,255,255,.5);border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer}
+.status button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (min-width:1040px){.status .jump{display:none}}
+@media (max-width:560px){.status .saved{display:none}.status .jump{margin-left:auto}}
+</style>
+<div class="status">
+  <div class="wrap status-in">
+    <span id="prog-label">0 of 8 required answers</span>
+    <div class="meter" aria-hidden="true"><i id="prog-fill"></i></div>
+    <span class="saved" id="saved" aria-live="polite"></span>
+    <button type="button" class="jump" id="jump-cv">See your CV</button>
+  </div>
+</div>
+
+<style>
+.grid{display:grid;gap:0 48px;padding-top:8px;padding-bottom:64px}
+@media (min-width:1040px){
+  .grid{grid-template-columns:minmax(0,1fr) 430px;align-items:start}
+  #form{grid-column:1;grid-row:1}
+  #cv{grid-column:2;grid-row:1 / span 2;position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}
+  #send{grid-column:1;grid-row:2}
+}
+.sec{padding:32px 0 8px;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin:0 0 4px}
+.sec-h .n{font:600 14px var(--font);color:var(--brass);font-variant-numeric:tabular-nums}
+.sec h2{font-size:22px;line-height:1.25;font-weight:600;margin:0}
+.sec .hint{margin:0 0 4px;color:var(--muted);font-size:15px;max-width:60ch}
+.fields{display:grid;gap:18px 20px;grid-template-columns:1fr;margin:18px 0 24px}
+@media (min-width:620px){.fields{grid-template-columns:1fr 1fr}.wide{grid-column:1 / -1}}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0;border:0;padding:0;margin:0}
+.f label,.f legend{font-size:14px;font-weight:600;padding:0}
+.f legend{margin-bottom:6px}
+.f .help{font-size:13px;color:var(--muted);font-weight:400}
+.req{color:var(--warn);text-decoration:none;font-weight:700}
+input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],select,textarea{
+  font:400 16px/1.4 var(--font);color:var(--ink);background:var(--sheet);border:1px solid var(--field);border-radius:8px;
+  min-height:46px;padding:10px 12px;width:100%;appearance:none;-webkit-appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 20px) 20px,calc(100% - 14px) 20px;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+textarea{min-height:104px;resize:vertical}
+input:hover,select:hover,textarea:hover{border-color:var(--ink)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
+.f.miss input,.f.miss select{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.f.miss legend,.f.miss label{color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:inline-flex}
+.chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid var(--field);border-radius:999px;background:var(--sheet);font-size:15px;line-height:1.2}
+.chip:hover span{border-color:var(--ink)}
+.chip input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip input:checked+span::before{content:"\2713";margin-right:7px;font-weight:700}
+.chip input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+@media (hover:hover) and (min-width:1040px){.chip span{min-height:38px}}
+.rows{display:flex;flex-direction:column;gap:14px;margin:8px 0 0}
+.row{display:grid;gap:10px 12px;grid-template-columns:1fr;padding:14px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.55)}
+@media (min-width:620px){.row.jobs{grid-template-columns:1fr 1fr}.row.quals{grid-template-columns:2fr 2fr 1fr}.row .full{grid-column:1 / -1}}
+.row label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:5px}
+.row .tools{display:flex;justify-content:flex-end}
+.link{font:600 14px var(--font);color:var(--ink);background:none;border:0;padding:8px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link:focus-visible,.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+<main class="wrap grid" id="app">
+<form id="form" novalidate autocomplete="on">
+
+  <section class="sec" aria-labelledby="h1">
+    <div class="sec-h"><span class="n">01</span><h2 id="h1">Personal details</h2></div>
+    <div class="fields">
+      <div class="f wide"><label for="name">Full name <abbr class="req" title="required">*</abbr></label><input type="text" id="name" name="name" autocomplete="name"></div>
+      <div class="f"><label for="nationality">Nationality <abbr class="req" title="required">*</abbr> <span class="help">every one you hold</span></label><input type="text" id="nationality" name="nationality"></div>
+      <div class="f"><label for="residence">City and country where you live <abbr class="req" title="required">*</abbr></label><input type="text" id="residence" name="residence" autocomplete="address-level2"></div>
+      <div class="f"><label for="phone">Mobile, with country code <abbr class="req" title="required">*</abbr></label><input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+34"></div>
+      <div class="f"><label for="email">Email <abbr class="req" title="required">*</abbr></label><input type="email" id="email" name="email" autocomplete="email"></div>
+      <div class="f wide"><label for="link">LinkedIn or professional Instagram <span class="help">optional</span></label><input type="text" id="link" name="link" inputmode="url"></div>
+      <fieldset class="f"><legend>Valid passport</legend><div class="chips">
+        <label class="chip"><input type="radio" id="passport-yes" name="passport" value="Yes"><span>Yes</span></label>
+        <label class="chip"><input type="radio" id="passport-no" name="passport" value="No"><span>No</span></label></div></fieldset>
+      <div class="f"><label for="passport_expiry">Passport expiry <span class="help">month and year, optional</span></label><input type="text" id="passport_expiry" name="passport_expiry"></div>
+      <fieldset class="f"><legend>Driving licence</legend><div class="chips">
+        <label class="chip"><input type="radio" id="licence-yes" name="licence" value="Yes"><span>Yes</span></label>
+        <label class="chip"><input type="radio" id="licence-no" name="licence" value="No"><span>No</span></label></div></fieldset>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h2">
+    <div class="sec-h"><span class="n">02</span><h2 id="h2">Certification and education</h2></div>
+    <div class="fields">
+      <fieldset class="f wide" id="rpp-group"><legend>RPP certification <span class="help">optional, tick every one you hold</span></legend><div class="chips">
+        <label class="chip"><input type="checkbox" id="rpp-1" name="rpp" value="Level 1, National Professional"><span>Level 1 · National Professional</span></label>
+        <label class="chip"><input type="checkbox" id="rpp-2" name="rpp" value="Level 2, International Professional"><span>Level 2 · International Professional</span></label>
+        <label class="chip"><input type="checkbox" id="rpp-3a" name="rpp" value="Level 3, Padel Academy Director"><span>Level 3 · Padel Academy Director</span></label>
+        <label class="chip"><input type="checkbox" id="rpp-3c" name="rpp" value="Level 3, Padel Club Director"><span>Level 3 · Padel Club Director</span></label>
+        <label class="chip"><input type="checkbox" id="rpp-other" name="rpp" value="Other"><span>Other RPP course</span></label></div></fieldset>
+      <div class="f"><label for="rpp_other">Other RPP course <span class="help">if you ticked it</span></label><input type="text" id="rpp_other" name="rpp_other"></div>
+      <div class="f"><label for="rpp_no">RPP registration number <span class="help">if you have one</span></label><input type="text" id="rpp_no" name="rpp_no"></div>
+      <div class="f wide"><label for="rpp_course">Year and place of your latest RPP course</label><input type="text" id="rpp_course" name="rpp_course"></div>
+      <div class="f wide"><span class="help" style="font-size:14px;font-weight:600;color:var(--ink)">Other padel or sport qualifications <span class="help">federation coaching levels, sports science, first aid</span></span>
+        <div class="rows" id="list-quals"></div>
+        <div><button type="button" class="link" data-add="quals">Add another qualification</button></div></div>
+      <div class="f"><label for="edu_level">Highest education completed</label>
+        <select id="edu_level" name="edu_level"><option value="">Choose one</option><option>Secondary school</option><option>Vocational training</option><option>Bachelor's degree</option><option>Master's degree or higher</option></select></div>
+      <div class="f"><label for="edu_detail">Degree, institution and year</label><input type="text" id="edu_detail" name="edu_detail"></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h3">
+    <div class="sec-h"><span class="n">03</span><h2 id="h3">Coaching experience</h2></div>
+    <div class="fields">
+      <div class="f"><label for="years">Years coaching</label><input type="text" id="years" name="years" inputmode="numeric"></div>
+      <div class="f"><label for="hours">Lesson hours a week now</label><input type="text" id="hours" name="hours" inputmode="numeric"></div>
+      <div class="f wide"><label for="current">Current club and role</label><input type="text" id="current" name="current"></div>
+      <fieldset class="f wide"><legend>Who you coach most</legend><div class="chips">
+        <label class="chip"><input type="checkbox" id="g-1" name="groups" value="Adult beginners"><span>Adult beginners</span></label>
+        <label class="chip"><input type="checkbox" id="g-2" name="groups" value="Intermediate"><span>Intermediate</span></label>
+        <label class="chip"><input type="checkbox" id="g-3" name="groups" value="Advanced and competition"><span>Advanced and competition</span></label>
+        <label class="chip"><input type="checkbox" id="g-4" name="groups" value="Juniors"><span>Juniors</span></label>
+        <label class="chip"><input type="checkbox" id="g-5" name="groups" value="Groups and clinics"><span>Groups and clinics</span></label>
+        <label class="chip"><input type="checkbox" id="g-6" name="groups" value="High performance"><span>High performance</span></label></div></fieldset>
+      <div class="f wide"><span style="font-size:14px;font-weight:600">Clubs you have worked at <span class="help">most recent first</span></span>
+        <div class="rows" id="list-jobs"></div>
+        <div><button type="button" class="link" data-add="jobs">Add another club</button></div></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h4">
+    <div class="sec-h"><span class="n">04</span><h2 id="h4">Management experience</h2></div>
+    <p class="hint">Skip this section if you have not coordinated an academy or run a club.</p>
+    <div class="fields">
+      <div class="f wide"><label for="academy">Academy or school you coordinated <span class="help">name, number of students, coaches you led</span></label><input type="text" id="academy" name="academy"></div>
+      <div class="f wide"><label for="club_managed">Club you managed <span class="help">name, number of courts, years</span></label><input type="text" id="club_managed" name="club_managed"></div>
+      <div class="f"><label for="events">Tournaments, leagues and events you organised</label><textarea id="events" name="events"></textarea></div>
+      <div class="f"><label for="sales">Sales and member service</label><textarea id="sales" name="sales"></textarea></div>
+      <fieldset class="f wide"><legend>Booking software you know</legend><div class="chips">
+        <label class="chip"><input type="checkbox" id="sw-1" name="software" value="Playtomic"><span>Playtomic</span></label>
+        <label class="chip"><input type="checkbox" id="sw-2" name="software" value="Matchpoint"><span>Matchpoint</span></label>
+        <label class="chip"><input type="checkbox" id="sw-3" name="software" value="Playbypoint"><span>Playbypoint</span></label>
+        <label class="chip"><input type="checkbox" id="sw-4" name="software" value="Syltek"><span>Syltek</span></label></div></fieldset>
+      <div class="f wide"><label for="software_other">Other software</label><input type="text" id="software_other" name="software_other"></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h5">
+    <div class="sec-h"><span class="n">05</span><h2 id="h5">Playing career</h2></div>
+    <div class="fields">
+      <div class="f"><label for="level">Current playing level</label><input type="text" id="level" name="level"></div>
+      <div class="f"><label for="ranking">Best ranking, tour and year</label><input type="text" id="ranking" name="ranking"></div>
+      <div class="f wide"><label for="results">Notable results</label><textarea id="results" name="results"></textarea></div>
+      <fieldset class="f"><legend>Competing now</legend><div class="chips">
+        <label class="chip"><input type="radio" id="comp-yes" name="competing" value="Yes"><span>Yes</span></label>
+        <label class="chip"><input type="radio" id="comp-no" name="competing" value="No"><span>No</span></label></div></fieldset>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h6">
+    <div class="sec-h"><span class="n">06</span><h2 id="h6">Languages</h2></div>
+    <div class="fields">
+      <fieldset class="f wide" id="english-group"><legend>English <abbr class="req" title="required">*</abbr></legend><div class="chips">
+        <label class="chip"><input type="radio" id="en-1" name="english" value="A1 to A2, basic"><span>A1–A2 · Basic</span></label>
+        <label class="chip"><input type="radio" id="en-2" name="english" value="B1, intermediate"><span>B1 · Intermediate</span></label>
+        <label class="chip"><input type="radio" id="en-3" name="english" value="B2, upper intermediate"><span>B2 · Upper intermediate</span></label>
+        <label class="chip"><input type="radio" id="en-4" name="english" value="C1 to C2, advanced"><span>C1–C2 · Advanced</span></label>
+        <label class="chip"><input type="radio" id="en-5" name="english" value="Native"><span>Native</span></label></div></fieldset>
+      <fieldset class="f wide" id="teach-group"><legend>Could you teach a full lesson in English today? <abbr class="req" title="required">*</abbr></legend><div class="chips">
+        <label class="chip"><input type="radio" id="te-1" name="teach_en" value="Yes, comfortably"><span>Yes, comfortably</span></label>
+        <label class="chip"><input type="radio" id="te-2" name="teach_en" value="Yes, with effort"><span>Yes, with effort</span></label>
+        <label class="chip"><input type="radio" id="te-3" name="teach_en" value="Not yet"><span>Not yet</span></label></div></fieldset>
+      <div class="f"><label for="english_cert">English certificate <span class="help">if you have one</span></label><input type="text" id="english_cert" name="english_cert"></div>
+      <div class="f"><label for="spanish">Spanish</label>
+        <select id="spanish" name="spanish"><option value="">Choose one</option><option>Native</option><option>Advanced</option><option>Intermediate</option><option>Basic</option></select></div>
+      <div class="f wide"><label for="other_lang">Other languages and level</label><input type="text" id="other_lang" name="other_lang"></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h7">
+    <div class="sec-h"><span class="n">07</span><h2 id="h7">Availability</h2></div>
+    <div class="fields">
+      <fieldset class="f wide" id="roles-group"><legend>Role you want <abbr class="req" title="required">*</abbr></legend><div class="chips">
+        <label class="chip"><input type="checkbox" id="r-1" name="roles" value="Coach"><span>Coach</span></label>
+        <label class="chip"><input type="checkbox" id="r-2" name="roles" value="Head coach or sport director"><span>Head coach or sport director</span></label>
+        <label class="chip"><input type="checkbox" id="r-3" name="roles" value="Academy director"><span>Academy director</span></label>
+        <label class="chip"><input type="checkbox" id="r-4" name="roles" value="Club manager"><span>Club manager</span></label></div></fieldset>
+      <fieldset class="f wide"><legend>For how long</legend><div class="chips">
+        <label class="chip"><input type="radio" id="len-1" name="length" value="A season of 6 to 12 months"><span>A season of 6 to 12 months</span></label>
+        <label class="chip"><input type="radio" id="len-2" name="length" value="Long term"><span>Long term</span></label>
+        <label class="chip"><input type="radio" id="len-3" name="length" value="Either"><span>Either</span></label></div></fieldset>
+      <fieldset class="f"><legend>Your situation now</legend><div class="chips">
+        <label class="chip"><input type="radio" id="sit-1" name="situation" value="Available now"><span>Available now</span></label>
+        <label class="chip"><input type="radio" id="sit-2" name="situation" value="Employed"><span>Employed</span></label></div></fieldset>
+      <div class="f"><label for="notice">Notice period <span class="help">if employed</span></label><input type="text" id="notice" name="notice"></div>
+      <div class="f wide"><label for="start">Earliest date you could start <span class="help">month and year</span></label><input type="text" id="start" name="start"></div>
+      <fieldset class="f"><legend>US work permit <span class="help">if you do not have one, La Junta takes care of it</span></legend><div class="chips">
+        <label class="chip"><input type="radio" id="permit-no" name="permit" value="No"><span>No</span></label>
+        <label class="chip"><input type="radio" id="permit-yes" name="permit" value="Yes"><span>Yes</span></label></div></fieldset>
+      <div class="f"><label for="permit_detail">Type of permit <span class="help">if yes</span></label><input type="text" id="permit_detail" name="permit_detail"></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h8">
+    <div class="sec-h"><span class="n">08</span><h2 id="h8">Video and references</h2></div>
+    <div class="fields">
+      <div class="f wide"><label for="video_teach">Link to a video of you teaching <span class="help">2 to 3 minutes</span></label><input type="text" id="video_teach" name="video_teach" inputmode="url" placeholder="https://"></div>
+      <div class="f wide"><label for="video_play">Link to a video of you playing <span class="help">optional</span></label><input type="text" id="video_play" name="video_play" inputmode="url" placeholder="https://"></div>
+      <div class="f wide"><span style="font-size:14px;font-weight:600">One person who can speak about your work <span class="help">ask them before giving their details</span></span>
+        <div class="rows">
+          <div class="row quals"><label>Name<input type="text" id="ref1_name" name="ref1_name"></label><label>Role and club<input type="text" id="ref1_role" name="ref1_role"></label><label>Phone or email<input type="text" id="ref1_contact" name="ref1_contact"></label></div>
+        </div></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h9">
+    <div class="sec-h"><span class="n">09</span><h2 id="h9">In your own words</h2></div>
+    <div class="fields">
+      <div class="f wide"><label for="want">What you want from your next role, and why <span class="help">3 or 4 lines</span></label><textarea id="want" name="want"></textarea></div>
+      <div class="f wide"><label for="brings">What you bring to a club beyond teaching <span class="help">3 or 4 lines</span></label><textarea id="brings" name="brings"></textarea></div>
+    </div>
+  </section>
+</form>
+
+<style>
+#cv{background:var(--sheet);border-radius:6px;box-shadow:0 1px 2px rgba(16,27,49,.08),0 12px 32px rgba(16,27,49,.10);padding:28px 28px 24px;margin:8px 0 8px;scroll-margin-top:64px}
+.cv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+.cv-kicker{font-size:13px;font-weight:600;color:var(--brass);margin:0}
+.cv-logos{display:flex;align-items:center;gap:12px}
+.cv-logos img{display:block;width:auto}
+.cv-logos .a{height:38px}
+#cv h2{font-size:26px;line-height:1.15;font-weight:600;margin:0 0 4px;overflow-wrap:anywhere}
+#cv h2.empty,.cv-role.empty{color:#8A919E}
+.cv-role{font-size:15px;margin:0;color:var(--ink)}
+.cv-note{font-size:14px;color:var(--muted);margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.cv-b{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.cv-b h3{font-size:13px;font-weight:700;color:var(--brass);margin:0 0 8px}
+.cv-b dl{display:grid;grid-template-columns:118px minmax(0,1fr);gap:6px 12px;margin:0;font-size:14px;line-height:1.4}
+.cv-b dt{color:var(--muted)}
+.cv-b dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+@media (max-width:420px){#cv{padding:22px 18px}.cv-b dl{grid-template-columns:1fr;gap:0}.cv-b dd{margin-bottom:8px}}
+</style>
+<aside id="cv" aria-label="Your CV, built from your answers" tabindex="-1">
+  <div class="cv-top">
+    <p class="cv-kicker">Professional profile</p>
+    <div class="cv-logos"><img class="a" src="lj.png" alt="La Junta"></div>
+  </div>
+  <h2 id="cv-name" class="empty">Your name</h2>
+  <p class="cv-role empty" id="cv-role">The role you want</p>
+  <div id="cv-body"><p class="cv-note">Your CV builds here as you fill in the form.</p></div>
+</aside>
+
+<style>
+#send{padding-top:8px}
+#send .sec{border-top:1px solid var(--line)}
+.privacy{font-size:15px;max-width:66ch}
+.privacy p{margin:14px 0 8px}
+.privacy ul{margin:0 0 4px;padding-left:20px}
+.privacy li{margin:4px 0}
+.checks{display:flex;flex-direction:column;gap:10px;margin:18px 0 22px}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:15px;min-height:44px;cursor:pointer}
+.check input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--ink)}
+.check.miss{color:var(--warn)}
+.missing{border-left:3px solid var(--warn);padding:2px 0 2px 14px;margin:0 0 20px;font-size:15px}
+.missing[hidden]{display:none}
+.missing p{margin:0 0 4px;font-weight:600}
+.missing .link{min-height:36px;padding:4px 0;margin-right:14px;color:var(--warn)}
+.steps{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:18px;counter-reset:s}
+.steps>li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;counter-increment:s}
+.steps>li::before{content:counter(s);width:30px;height:30px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font-weight:600;font-size:14px}
+.steps p{margin:3px 0 8px}
+.btn{font:600 16px var(--font);min-height:48px;padding:0 22px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.btn:hover{background:#1B2A49}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:rgba(16,27,49,.06)}
+.addr{font-weight:600;overflow-wrap:anywhere}
+.pending{display:inline-block;font-size:13px;font-weight:600;color:var(--warn);border:1px dashed var(--warn);border-radius:6px;padding:2px 8px}
+.msg{font-size:15px;font-weight:600;color:var(--ok);min-height:24px;margin:6px 0 0}
+details{margin:18px 0 0;font-size:15px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#out{margin-top:12px;min-height:260px;font:400 14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:28px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+</style>
+<div id="send">
+  <section class="sec" aria-labelledby="h10">
+    <div class="sec-h"><span class="n">10</span><h2 id="h10">Send your profile</h2></div>
+    <div class="privacy">
+      <p><strong>Who uses your details and why.</strong> La Junta and the Registro Profesional de Pádel use the details in this profile to assess you for roles at padel clubs and to contact you about them. We rely on your consent.</p>
+      <ul>
+        <li>We show your profile to a club only after speaking with you and with your agreement.</li>
+        <li>Part of La Junta's team works in the United States, so your details are also handled there.</li>
+        <li>We keep your details only while we are considering you for roles. You can ask to see, correct or delete them, or withdraw your consent, at any time by writing to <span class="addr" data-addr></span>.</li>
+      </ul>
+    </div>
+    <div class="checks">
+      <label class="check" id="c1-wrap"><input type="checkbox" id="consent" name="consent" data-single><span>I have read this and agree that La Junta and the RPP may use my details for this purpose. <abbr class="req" title="required">*</abbr></span></label>
+      <label class="check" id="c2-wrap"><input type="checkbox" id="truth" name="truth" data-single><span>Everything I have written here is true. <abbr class="req" title="required">*</abbr></span></label>
+    </div>
+    <div class="missing" id="missing" hidden><p>Still needed before you send</p><div id="missing-list"></div></div>
+    <ol class="steps">
+      <li><div><p>Download your CV as a PDF. Nothing leaves this page until you email it yourself.</p>
+        <button type="button" class="btn" id="pdf">Download my CV (PDF)</button>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p></div></li>
+      <li><div><p>Attach the PDF to an email to <span class="addr" data-addr></span>. You can attach your certificates too.</p>
+        <a class="btn ghost" id="mail" href="#" hidden>Open my email app</a></div></li>
+    </ol>
+    <details id="raw"><summary>Problems with the PDF? Send your profile as text</summary>
+      <p>Copy this text and paste it into your email instead.</p>
+      <button type="button" class="btn ghost" id="copy">Copy my profile</button>
+      <p class="msg" id="msg2" role="status" aria-live="polite"></p>
+      <textarea id="out" readonly aria-label="Your profile as text"></textarea></details>
+    <div class="foot"><span>Your answers stay in this browser until you email them.</span>
+      <button type="button" class="link" id="clear">Clear all answers</button></div>
+  </section>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="cv-pdf.js"></script>
+<script>
+// The address that receives profiles. While it is empty the page shows "address to be confirmed".
+const SEND_TO = "";
+const KEY = "rpp-lajunta-profile-v1";
+
+const LISTS = {
+  quals: {cls: "quals", max: 6, fields: [["title", "Qualification"], ["body", "Awarding body"], ["year", "Year"]]},
+  jobs: {cls: "jobs", max: 6, fields: [["club", "Club"], ["place", "City and country"], ["role", "Role"], ["dates", "From and to"], ["did", "What you did", true]]}
+};
+const REQUIRED = [
+  ["name", "Full name", "name"], ["nationality", "Nationality", "nationality"], ["residence", "Where you live", "residence"],
+  ["phone", "Mobile", "phone"], ["email", "Email", "email"], ["english", "English level", "en-1"], ["teach_en", "Teaching in English", "te-1"],
+  ["roles", "Role you want", "r-1"]
+];
+
+const app = document.getElementById("app");
+const $ = id => document.getElementById(id);
+let state = {quals: [{}], jobs: [{}]};
+let shown = false;
+
+function has(v) { return Array.isArray(v) ? v.length > 0 : !!(v && String(v).trim()); }
+function filled(k) { return k === "email" ? /\S+@\S+\.\S+/.test(state.email || "") : has(state[k]); }
+
+function controls() { return app.querySelectorAll("input[name],select[name],textarea[name]"); }
+
+function collect() {
+  const s = {quals: state.quals, jobs: state.jobs};
+  controls().forEach(el => {
+    const k = el.name;
+    if (el.type === "checkbox" && "single" in el.dataset) s[k] = el.checked;
+    else if (el.type === "checkbox") { s[k] = s[k] || []; if (el.checked) s[k].push(el.value); }
+    else if (el.type === "radio") { if (el.checked) s[k] = el.value; else if (!(k in s)) s[k] = ""; }
+    else s[k] = el.value;
+  });
+  return s;
+}
+
+function apply(s) {
+  controls().forEach(el => {
+    const v = s[el.name];
+    if (el.type === "checkbox" && "single" in el.dataset) el.checked = v === true;
+    else if (el.type === "checkbox") el.checked = Array.isArray(v) && v.includes(el.value);
+    else if (el.type === "radio") el.checked = v === el.value;
+    else el.value = typeof v === "string" ? v : "";
+  });
+}
+
+function drawList(name) {
+  const def = LISTS[name], box = $("list-" + name);
+  box.textContent = "";
+  state[name].forEach((item, i) => {
+    const row = document.createElement("div");
+    row.className = "row " + def.cls;
+    def.fields.forEach(([f, label, long]) => {
+      const lab = document.createElement("label");
+      lab.textContent = label;
+      if (long) lab.className = "full";
+      const inp = document.createElement(long ? "textarea" : "input");
+      if (!long) inp.type = "text";
+      inp.id = name + "-" + i + "-" + f;
+      inp.value = item[f] || "";
+      inp.dataset.list = name; inp.dataset.i = i; inp.dataset.f = f;
+      lab.appendChild(inp);
+      row.appendChild(lab);
+    });
+    if (state[name].length > 1) {
+      const tools = document.createElement("div");
+      tools.className = "tools full";
+      const rm = document.createElement("button");
+      rm.type = "button"; rm.className = "link"; rm.textContent = "Remove";
+      rm.dataset.remove = name; rm.dataset.i = i;
+      tools.appendChild(rm); row.appendChild(tools);
+    }
+    box.appendChild(row);
+  });
+  const add = app.querySelector('[data-add="' + name + '"]');
+  add.hidden = state[name].length >= def.max;
+}
+
+// One structure feeds both the CV sheet and the text that is copied.
+function model(s) {
+  const out = [];
+  const join = (a, sep) => a.filter(has).join(sep || ", ");
+  const add = (title, rows) => { rows = rows.filter(r => has(r[1])); if (rows.length) out.push({title, rows}); };
+  const rpp = (s.rpp || []).filter(x => x !== "Other").concat(has(s.rpp_other) ? [s.rpp_other] : (s.rpp || []).includes("Other") ? ["Other RPP course"] : []);
+  add("Contact", [["Lives in", s.residence], ["Nationality", s.nationality], ["Mobile", s.phone], ["Email", s.email], ["Profile", s.link]]);
+  add("Certification and education", [
+    ["RPP certification", rpp.join("; ")], ["RPP number", s.rpp_no], ["Latest RPP course", s.rpp_course],
+    ...s.quals.map(q => ["Also holds", join([q.title, q.body, q.year])]),
+    ["Education", join([s.edu_level, s.edu_detail], ": ")]
+  ]);
+  add("Coaching experience", [
+    ["Years coaching", s.years], ["Hours a week now", s.hours], ["Current club", s.current], ["Coaches mostly", (s.groups || []).join(", ")],
+    ...s.jobs.map(j => { const head = join([j.role, j.club, j.place]); return [has(j.dates) ? j.dates : "Club", head || j.did, head ? j.did : ""]; })
+  ]);
+  add("Management experience", [
+    ["Academy led", s.academy], ["Club managed", s.club_managed], ["Events organised", s.events], ["Sales and service", s.sales],
+    ["Booking software", join([(s.software || []).join(", "), s.software_other])]
+  ]);
+  add("Playing career", [["Level", s.level], ["Best ranking", s.ranking], ["Results", s.results], ["Competing now", s.competing]]);
+  add("Languages", [
+    ["English", join([s.english, s.english_cert])], ["Lesson in English", s.teach_en], ["Spanish", s.spanish], ["Other", s.other_lang]
+  ]);
+  add("Availability", [
+    ["For how long", s.length],
+    ["Situation", join([s.situation, s.situation === "Employed" && has(s.notice) ? "notice " + s.notice : ""])],
+    ["Can start", s.start],
+    ["US work permit", s.permit === "Yes" ? join(["Yes", s.permit_detail], ": ") : s.permit],
+    ["Passport", s.passport === "Yes" ? join(["Valid", has(s.passport_expiry) ? "until " + s.passport_expiry : ""], " ") : s.passport === "No" ? "Not valid" : ""],
+    ["Driving licence", s.licence]
+  ]);
+  add("Video and references", [
+    ["Teaching video", s.video_teach], ["Playing video", s.video_play],
+    ["Reference", join([s.ref1_name, s.ref1_role, s.ref1_contact])]
+  ]);
+  add("In their own words", [["Wants", s.want], ["Brings", s.brings]]);
+  return out;
+}
+
+// What the PDF shows a club owner: a few facts first, then the story, with the details in a side column.
+function cvData(s, date) {
+  const join = (a, sep) => a.filter(has).join(sep || ", ");
+  const rpp = (s.rpp || []).filter(x => x !== "Other").concat(has(s.rpp_other) ? [s.rpp_other] : []);
+  const web = u => /^https?:\/\/\S+$/i.test(String(u || "").trim()) ? String(u).trim() : "";
+
+  const facts = [];
+  if (has(s.years)) facts.push({v: s.years, l: "Years coaching"});
+  if (has(s.english)) facts.push({v: s.english.split(",")[0].replace(" to ", "\u2013"), l: "English"});
+  const levels = rpp.map(x => (x.match(/^Level (\d)/) || [])[1]).filter(Boolean).sort();
+  if (levels.length) facts.push({v: "Level " + levels[levels.length - 1], l: "RPP certification"});
+  if (s.situation === "Available now") facts.push({v: "Now", l: "Available"});
+  else if (has(s.start)) facts.push({v: s.start, l: "Available from"});
+  if (facts.length < 4 && has(s.hours)) facts.splice(Math.min(1, facts.length), 0, {v: s.hours, l: "Lesson hours a week"});
+
+  const main = [];
+  const add = (sec) => {
+    sec.paras = (sec.paras || []).filter(has);
+    sec.rows = (sec.rows || []).filter(r => has(r[1]));
+    sec.jobs = (sec.jobs || []).filter(j => has(j.head));
+    if (sec.paras.length || sec.rows.length || sec.jobs.length) main.push(sec);
+  };
+  add({title: "Profile", paras: [s.want, s.brings]});
+  add({title: "Coaching experience",
+    rows: [["Current role", s.current], ["Coaches mostly", (s.groups || []).join(", ")], ["Lesson hours a week", facts.some(f => f.l === "Lesson hours a week") ? "" : s.hours]],
+    jobs: s.jobs.map(j => ({head: join([j.role, j.club]) || j.did, place: j.place, dates: j.dates, did: has(join([j.role, j.club])) ? j.did : ""}))});
+  add({title: "Management experience", rows: [["Academy led", s.academy], ["Club managed", s.club_managed], ["Events organised", s.events],
+    ["Sales and member service", s.sales], ["Booking software", join([(s.software || []).join(", "), s.software_other])]]});
+  add({title: "Playing career", rows: [["Level", s.level], ["Best ranking", s.ranking], ["Notable results", s.results], ["Competing now", s.competing === "Yes" ? "Yes" : ""]]});
+  add({title: "Reference", rows: [["Referee", has(s.ref1_name) ? s.ref1_name : join([s.ref1_role, s.ref1_contact], "\n"), has(s.ref1_name) ? join([s.ref1_role, s.ref1_contact], "\n") : ""]]});
+
+  const side = [];
+  const sideAdd = (title, items) => { items = items.filter(i => has(i.v)); if (items.length) side.push({title, items}); };
+  sideAdd("Contact and links", [{l: "Lives in", v: s.residence}, {l: "Nationality", v: s.nationality}, {l: "Mobile", v: s.phone}, {l: "Email", v: s.email},
+    web(s.link) ? {l: "Online", v: "Open profile", url: web(s.link)} : {l: "Online", v: s.link},
+    web(s.video_teach) ? {l: "Teaching video", v: "Watch teaching video", url: web(s.video_teach)} : {l: "Teaching video", v: s.video_teach},
+    web(s.video_play) ? {l: "Playing video", v: "Watch playing video", url: web(s.video_play)} : {l: "Playing video", v: s.video_play}]);
+  sideAdd("Languages", [{l: "English", v: join([s.english, s.english_cert])}, {l: "Teaching a full lesson in English", v: s.teach_en}, {l: "Spanish", v: s.spanish}, {l: "Other", v: s.other_lang}]);
+  sideAdd("Certification", [{l: "RPP, Registro Profesional de P\u00e1del", v: join([rpp.join("\n"), has(s.rpp_course) && rpp.length ? s.rpp_course : ""], "\n")},
+    ...s.quals.map(q => ({l: "Qualification", v: join([q.title, q.body, q.year])})), {l: "Education", v: join([s.edu_level, s.edu_detail], ": ")}]);
+  sideAdd("Availability", [{l: "Commitment", v: s.length},
+    {l: "Current situation", v: join([s.situation, s.situation === "Employed" && has(s.notice) ? "notice " + s.notice : ""])},
+    s.situation === "Available now" ? {l: "", v: ""} : {l: "Can start", v: s.start},
+    {l: "US work permit", v: s.permit === "Yes" ? join(["Yes", s.permit_detail], ": ") : s.permit === "No" ? "Arranged by La Junta" : ""},
+    {l: "Documents", v: join([s.passport === "Yes" ? join(["Passport valid", has(s.passport_expiry) ? "until " + s.passport_expiry : ""], " ") : "", s.licence === "Yes" ? "Driving licence" : ""], " \u00b7 ")}]);
+
+  return {name: s.name || "", roles: (s.roles || []).join(" \u00b7 "), date, facts, main, side};
+}
+
+function drawCV() {
+  const name = $("cv-name"), role = $("cv-role"), body = $("cv-body");
+  name.textContent = has(state.name) ? state.name : "Your name";
+  name.classList.toggle("empty", !has(state.name));
+  role.textContent = has(state.roles) ? state.roles.join(" · ") : "The role you want";
+  role.classList.toggle("empty", !has(state.roles));
+  const blocks = model(state);
+  body.textContent = "";
+  if (!blocks.length) {
+    const p = document.createElement("p");
+    p.className = "cv-note"; p.textContent = "Your CV builds here as you fill in the form.";
+    body.appendChild(p); return;
+  }
+  blocks.forEach(b => {
+    const div = document.createElement("div"); div.className = "cv-b";
+    const h = document.createElement("h3"); h.textContent = b.title; div.appendChild(h);
+    const dl = document.createElement("dl");
+    b.rows.forEach(([k, v, detail]) => {
+      const dt = document.createElement("dt"); dt.textContent = k;
+      const dd = document.createElement("dd"); dd.textContent = has(detail) ? v + "\n" + detail : v;
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    div.appendChild(dl); body.appendChild(div);
+  });
+}
+
+function toText() {
+  const today = new Date().toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"});
+  const lines = ["PROFESSIONAL PROFILE | RPP and La Junta", "", "Name: " + (state.name || ""), "Role wanted: " + (state.roles || []).join(", ")];
+  model(state).forEach(b => {
+    lines.push("", b.title.toUpperCase());
+    b.rows.forEach(([k, v, detail]) => lines.push(k + ": " + String(has(detail) ? v + ". " + detail : v).replace(/\s*\n\s*/g, " ")));
+  });
+  lines.push("", "CONSENT", "Agreed to the use of these details by La Junta and the RPP, and confirmed they are true, on " + today + ".");
+  return lines.join("\n");
+}
+
+function missing() { return REQUIRED.filter(r => !filled(r[0])); }
+
+function drawProgress() {
+  const done = REQUIRED.length - missing().length;
+  $("prog-label").textContent = done + " of " + REQUIRED.length + " required answers";
+  $("prog-fill").style.width = (100 * done / REQUIRED.length) + "%";
+}
+
+function drawMissing() {
+  const miss = missing(), box = $("missing"), list = $("missing-list");
+  app.querySelectorAll(".miss").forEach(e => e.classList.remove("miss"));
+  list.textContent = "";
+  if (!shown) { box.hidden = true; return; }
+  miss.forEach(([k, label, id]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "link"; b.textContent = label; b.dataset.go = id;
+    list.appendChild(b);
+    const f = $(id).closest(".f"); if (f) f.classList.add("miss");
+  });
+  $("c1-wrap").classList.toggle("miss", !state.consent);
+  $("c2-wrap").classList.toggle("miss", !state.truth);
+  box.hidden = miss.length === 0;
+}
+
+function drawSend() {
+  const text = toText();
+  $("out").value = text;
+  const mail = $("mail");
+  if (SEND_TO) {
+    const subject = "Professional profile: " + (state.name || "");
+    const body = "My professional profile is attached as a PDF.\n\n" + (state.name || "") + "\n" + (state.phone || "");
+    mail.href = "mailto:" + SEND_TO + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    mail.hidden = false;
+  }
+}
+
+let saveTimer;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); $("saved").textContent = "Saved in this browser"; }
+    catch (e) { $("saved").textContent = ""; }
+  }, 400);
+}
+
+function refresh() {
+  state = collect();
+  drawCV(); drawProgress(); drawMissing(); drawSend(); save();
+}
+
+app.addEventListener("input", e => {
+  const d = e.target.dataset;
+  if (d && d.list) state[d.list][+d.i][d.f] = e.target.value;
+  $("msg").textContent = ""; $("msg2").textContent = "";
+  refresh();
+});
+app.addEventListener("change", refresh);
+
+app.addEventListener("click", e => {
+  const t = e.target;
+  if (!(t instanceof HTMLElement)) return;
+  if (t.dataset.add) {
+    const n = t.dataset.add;
+    if (state[n].length < LISTS[n].max) state[n].push({});
+    drawList(n); refresh();
+    const first = $(n + "-" + (state[n].length - 1) + "-" + LISTS[n].fields[0][0]);
+    if (first) first.focus();
+  } else if (t.dataset.remove) {
+    const n = t.dataset.remove;
+    state[n].splice(+t.dataset.i, 1);
+    drawList(n); refresh();
+  } else if (t.dataset.go) {
+    const el = $(t.dataset.go);
+    el.scrollIntoView({block: "center"}); el.focus({preventScroll: true});
+  }
+});
+
+$("jump-cv").addEventListener("click", () => { $("cv").scrollIntoView({block: "start"}); $("cv").focus({preventScroll: true}); });
+
+function say(id, text, ok) { const m = $(id); m.style.color = ok ? "var(--ok)" : "var(--warn)"; m.textContent = text; }
+
+// Shows what is still needed. Returns true when the profile can go out.
+function ready(msgId) {
+  shown = true; refresh();
+  const miss = missing();
+  if (miss.length) { say(msgId, "Fill in the answers listed above first.", false); return false; }
+  if (!state.consent || !state.truth) { say(msgId, "Tick both boxes above first.", false); return false; }
+  return true;
+}
+
+// Inside Claude a page may only save files through the downloads capability; on its own website it saves directly.
+const inClaude = !!(window.claude && typeof window.claude.use === "function");
+let downloads = null;
+if (inClaude) window.claude.use("downloads").then(d => { downloads = d; }).catch(() => {});
+
+let pdfAssets = null;
+async function loadPdfAssets() {
+  if (pdfAssets) return pdfAssets;
+  const b64 = buf => { const u = new Uint8Array(buf); let out = ""; for (let i = 0; i < u.length; i += 0x8000) out += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(out); };
+  const bytes = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url); return r.arrayBuffer(); };
+  // A PNG states its width and height at bytes 16 to 23.
+  const image = async url => { const buf = await bytes(url), v = new DataView(buf); return {data: "data:image/png;base64," + b64(buf), w: v.getUint32(16), h: v.getUint32(20)}; };
+  const lj = await image("lj-cream.png");
+  let fonts = null;
+  try {
+    const [regular, semibold] = await Promise.all([bytes("fonts/HankenGrotesk-Regular.ttf"), bytes("fonts/HankenGrotesk-SemiBold.ttf")]);
+    fonts = {regular: b64(regular), semibold: b64(semibold)};
+  } catch (e) { fonts = null; }
+  pdfAssets = {lj, fonts};
+  return pdfAssets;
+}
+
+$("pdf").addEventListener("click", async () => {
+  if (!ready("msg")) return;
+  const to = SEND_TO ? "an email to " + SEND_TO + "." : "your email to La Junta.";
+  const fallback = " Open \u201cProblems with the PDF?\u201d below and send your profile as text.";
+  if (!(window.jspdf && window.jspdf.jsPDF) || typeof buildCvPdf !== "function") { say("msg", "The PDF tool did not load. Reload the page and try again." + fallback, false); return; }
+  if (inClaude && !downloads) { say("msg", "This view cannot save files." + fallback, false); return; }
+  const btn = $("pdf"); btn.disabled = true; say("msg", "Preparing your PDF\u2026", true);
+  try {
+    const assets = await loadPdfAssets();
+    const today = new Date().toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"});
+    const doc = buildCvPdf(window.jspdf.jsPDF, cvData(state, today), assets);
+    const safe = String(state.name || "profile").normalize("NFKD").replace(/[^A-Za-z0-9 ]/g, "").trim().replace(/\s+/g, "_") || "profile";
+    const filename = "LaJunta_CV_" + safe + ".pdf";
+    if (inClaude) await downloads.save({filename, data: doc.output("blob")});
+    else doc.save(filename);
+    say("msg", "Your PDF is saved as " + filename + ". Now attach it to " + to, true);
+  } catch (err) {
+    say("msg", err && err.code === "declined" ? "The download was cancelled. Press the button to try again." : "The PDF could not be made." + fallback, false);
+  }
+  btn.disabled = false;
+});
+
+$("copy").addEventListener("click", async () => {
+  if (!ready("msg2")) return;
+  const text = toText();
+  const to = SEND_TO ? "an email to " + SEND_TO + "." : "your email to La Junta.";
+  try {
+    await navigator.clipboard.writeText(text);
+    say("msg2", "Copied. Now paste it into " + to, true);
+  } catch (err) {
+    const out = $("out"); out.focus(); out.select();
+    say("msg2", "Your browser blocked the copy. The text is selected below: copy it by hand and paste it into " + to, false);
+  }
+});
+
+let clearArmed = 0;
+$("clear").addEventListener("click", e => {
+  const b = e.currentTarget;
+  if (Date.now() - clearArmed > 5000) { clearArmed = Date.now(); b.textContent = "Press again to clear everything"; setTimeout(() => { b.textContent = "Clear all answers"; }, 5000); return; }
+  clearArmed = 0; b.textContent = "Clear all answers";
+  state = {quals: [{}], jobs: [{}]}; shown = false;
+  apply(state); drawList("quals"); drawList("jobs");
+  try { localStorage.removeItem(KEY); } catch (err) {}
+  refresh(); $("msg").textContent = ""; $("msg2").textContent = "";
+  window.scrollTo({top: 0});
+});
+
+function start(kept) {
+  let s = kept && Object.keys(kept).length ? kept : null;
+  if (!s) { try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { s = null; } }
+  if (s && typeof s === "object") {
+    state = s;
+    ["quals", "jobs"].forEach(n => { if (!Array.isArray(state[n]) || !state[n].length) state[n] = [{}]; });
+    apply(state);
+  }
+  drawList("quals"); drawList("jobs");
+  document.querySelectorAll("[data-addr]").forEach(el => {
+    if (SEND_TO) el.textContent = SEND_TO;
+    else { el.textContent = "address to be confirmed"; el.className = "pending"; }
+  });
+  state = collect();
+  drawCV(); drawProgress(); drawMissing(); drawSend();
+}
+
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => state);
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+</script>
+</body>
+</html>
