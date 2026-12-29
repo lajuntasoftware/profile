@@ -702,7 +702,6 @@ async function loadPdfAssets() {
 
 $("pdf").addEventListener("click", async () => {
   if (!ready("msg")) return;
-  const to = SEND_TO ? "an email to " + SEND_TO + "." : "your email to La Junta.";
   const fallback = " Open \u201cProblems with the PDF?\u201d below and send your profile as text.";
   if (!(window.jspdf && window.jspdf.jsPDF) || typeof buildCvPdf !== "function") { say("msg", "The PDF tool did not load. Reload the page and try again." + fallback, false); return; }
   if (inClaude && !downloads) { say("msg", "This view cannot save files." + fallback, false); return; }
