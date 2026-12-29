@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Professional profiles admin</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a list of candidates beside the one that is open; on a phone the list, then the candidate. Single light theme, same tokens as the form. */
+:root{
+  color-scheme:light;
+  --ink:#101B31; --muted:#566070; --paper:#F3F0E9; --sheet:#FFFFFF;
+  --line:#DAD5CA; --field:#9A9488; --brass:#7D6124; --ok:#1F6B4A; --warn:#A23B2A;
+  --font:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.45 var(--font)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:var(--ink);color:#fff}
+.top-in{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
+.top img{height:34px;width:auto;display:block}
+.top strong{font-size:17px;font-weight:600;white-space:nowrap}
+.top .what{white-space:nowrap}
+@media (max-width:560px){.top .what{display:none}}
+.top .who{margin-left:auto;font-size:13px;color:rgba(255,255,255,.75);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.top button{font:600 13px var(--font);color:#fff;background:none;border:1px solid rgba(255,255,255,.5);border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer;flex:none}
+.top button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+.gate{max-width:460px;margin:56px auto;padding:0 20px}
+.gate h1{font-size:28px;line-height:1.2;font-weight:600;margin:0 0 10px}
+.gate p{margin:0 0 18px;color:var(--muted);font-size:16px}
+label{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+input[type=email],input[type=search],select,textarea{font:400 16px/1.4 var(--font);color:var(--ink);background:var(--sheet);border:1px solid var(--field);border-radius:8px;min-height:44px;padding:9px 12px;width:100%}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.btn{font:600 15px var(--font);min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.btn:hover{background:#1B2A49}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:rgba(16,27,49,.06)}
+.btn:focus-visible,.link:focus-visible,.item:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.link{font:600 14px var(--font);color:var(--ink);background:none;border:0;padding:8px 0;min-height:40px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link.danger{color:var(--warn)}
+.msg{font-size:14px;font-weight:600;min-height:22px;margin:10px 0 0}
+
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:18px 0 14px}
+.bar .f{flex:1 1 160px;min-width:0}
+.bar .count{flex:none;font-size:14px;color:var(--muted);padding-bottom:11px;font-variant-numeric:tabular-nums}
+.cols{display:grid;gap:20px;padding-bottom:48px}
+@media (min-width:900px){
+  .cols{grid-template-columns:380px minmax(0,1fr);align-items:start}
+  #list{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  #back{display:none}
+}
+@media (max-width:899px){.cols.open #list{display:none}.cols:not(.open) #detail{display:none}}
+#list{display:flex;flex-direction:column;gap:8px}
+.item{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
+.item:hover{border-color:var(--field)}
+.item[aria-current=true]{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+.item .r1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.item .nm{font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.item .dt{font-size:12px;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.item .rl{font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+.item .r3{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:6px}
+.item .mt{font-size:13px;color:var(--muted)}
+.pill{font-size:12px;font-weight:600;border:1px solid var(--field);border-radius:999px;padding:2px 9px;flex:none;white-space:nowrap}
+.pill.new{background:var(--ink);border-color:var(--ink);color:#fff}
+.pill.placed{border-color:var(--ok);color:var(--ok)}
+.pill.no{color:var(--muted)}
+.empty{background:var(--sheet);border:1px dashed var(--field);border-radius:10px;padding:22px;color:var(--muted)}
+
+#detail{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:24px;min-width:0}
+#detail h2{font-size:26px;line-height:1.15;font-weight:600;margin:0 0 4px;overflow-wrap:anywhere}
+#detail .roles{color:var(--brass);font-weight:600;margin:0 0 4px}
+#detail .got{font-size:13px;color:var(--muted);margin:0 0 18px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:0;border-top:1px solid var(--line);margin:0}
+.facts div{padding:12px 12px 12px 0}
+.facts b{display:block;font-size:19px;font-weight:600;overflow-wrap:anywhere}
+.facts span{font-size:12px;color:var(--muted)}
+.blk{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.facts+.blk{margin-top:0}
+.blk h3{font-size:13px;font-weight:700;color:var(--brass);margin:0 0 10px}
+.docs{display:flex;flex-wrap:wrap;gap:8px}
+.work{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:620px){.work{grid-template-columns:220px minmax(0,1fr)}}
+dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}
+dt{color:var(--muted)}
+dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+@media (max-width:480px){dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:8px}#detail{padding:18px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <img src="lj-cream.png" alt="">
+    <strong>La Junta</strong><span class="what">Professional profiles</span>
+    <span class="who" id="who"></span>
+    <button type="button" id="signout" hidden>Sign out</button>
+  </div>
+</header>
+
+<section class="gate" id="loading"><p>Loading…</p></section>
+
+<section class="gate" id="gate" hidden>
+  <h1>Professional profiles</h1>
+  <p>For La Junta's team. Enter your email and we will send you a sign-in link.</p>
+  <form id="signin" novalidate>
+    <label for="email">Email</label>
+    <input type="email" id="email" autocomplete="email" required>
+    <div style="margin-top:14px"><button type="submit" class="btn" id="send-link">Send me a sign-in link</button></div>
+    <p class="msg" id="gate-msg" role="status" aria-live="polite"></p>
+  </form>
+</section>
+
+<section class="gate" id="denied" hidden>
+  <h1>This address has no access</h1>
+  <p id="denied-text"></p>
+  <button type="button" class="btn ghost" id="signout2">Sign out</button>
+</section>
+
+<main class="wrap" id="app" hidden>
+  <div class="bar">
+    <div class="f"><label for="q">Search by name</label><input type="search" id="q" autocomplete="off"></div>
+    <div class="f"><label for="f-role">Role</label><select id="f-role"><option value="">All roles</option><option>Coach</option><option>Head coach or sport director</option><option>Academy director</option><option>Club manager</option></select></div>
+    <div class="f"><label for="f-status">Status</label><select id="f-status"><option value="">All statuses</option></select></div>
+    <span class="count" id="count"></span>
+    <button type="button" class="btn ghost" id="reload">Refresh</button>
+  </div>
+  <p class="msg" id="app-msg" role="status" aria-live="polite" style="color:var(--warn);margin:0 0 10px"></p>
+  <div class="cols" id="cols">
+    <div id="list" aria-label="Candidates"></div>
+    <article id="detail" aria-live="polite"><p class="got" style="margin:0">Choose a candidate to see the profile and documents.</p></article>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="profile-model.js"></script>
+<script>
+// The publishable key is meant to be in a browser. Row level security lets it read profiles only for a signed-in
+// address that is on the project's admin list.
+const SUPABASE_URL = "https://doiqdmfhpkphbvgadxxm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7098Z3lXrQUw-351Cl-2Hg_WiGe-CmV";
+const STATUSES = ["new", "reviewed", "shortlisted", "presented to a club", "placed", "not a fit"];
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const day = iso => new Date(iso).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+let rows = [], openId = null, session = null;
+
+function show(id) { ["loading", "gate", "denied", "app"].forEach(k => { $(k).hidden = k !== id; }); }
+
+STATUSES.forEach(s => { const o = el("option", "", cap(s)); o.value = s; $("f-status").appendChild(o); });
+
+// ---------- sign-in ----------
+$("signin").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("email").value.trim(), msg = $("gate-msg");
+  if (!/\S+@\S+\.\S+/.test(email)) { msg.style.color = "var(--warn)"; msg.textContent = "Enter your email address."; return; }
+  $("send-link").disabled = true; msg.style.color = "var(--muted)"; msg.textContent = "Sending…";
+  const r = await db.auth.signInWithOtp({email, options: {emailRedirectTo: location.origin + location.pathname}});
+  $("send-link").disabled = false;
+  if (r.error) { msg.style.color = "var(--warn)"; msg.textContent = "The link was not sent: " + r.error.message; return; }
+  msg.style.color = "var(--ok)"; msg.textContent = "Check " + email + " and open the link on this device. It can take a minute.";
+});
+async function signOut() { await db.auth.signOut(); }
+$("signout").addEventListener("click", signOut);
+$("signout2").addEventListener("click", signOut);
+
+async function enter(s) {
+  session = s;
+  $("who").textContent = s ? s.user.email : "";
+  $("signout").hidden = !s;
+  if (!s) { rows = []; openId = null; show("gate"); return; }
+  const ok = await db.rpc("is_admin");
+  if (ok.error || ok.data !== true) {
+    $("denied-text").textContent = s.user.email + " is not on La Junta's admin list. Ask for it to be added, or sign in with another address.";
+    show("denied"); return;
+  }
+  show("app");
+  await load();
+}
+
+// ---------- data ----------
+async function load() {
+  $("app-msg").textContent = "";
+  const r = await db.from("profiles").select("*").order("created_at", {ascending: false});
+  if (r.error) { $("app-msg").textContent = "The profiles did not load: " + r.error.message; return; }
+  rows = r.data || [];
+  drawList();
+  if (openId && rows.some(x => x.id === openId)) openDetail(openId, true); else closeDetail();
+}
+
+function visible() {
+  const q = $("q").value.trim().toLowerCase(), role = $("f-role").value, st = $("f-status").value;
+  return rows.filter(r => (!q || (r.name || "").toLowerCase().includes(q)) && (!role || (r.roles || []).includes(role)) && (!st || r.status === st));
+}
+
+function pill(status) {
+  return el("span", "pill" + (status === "new" ? " new" : status === "placed" ? " placed" : status === "not a fit" ? " no" : ""), cap(status || "new"));
+}
+
+function drawList() {
+  const list = $("list"), shown = visible();
+  list.textContent = "";
+  $("count").textContent = shown.length === rows.length ? rows.length + (rows.length === 1 ? " profile" : " profiles") : shown.length + " of " + rows.length;
+  if (!rows.length) { list.appendChild(el("p", "empty", "No profiles yet. They appear here when candidates send them from the form.")); return; }
+  if (!shown.length) { list.appendChild(el("p", "empty", "No profile matches these filters.")); return; }
+  shown.forEach(r => {
+    const b = el("button", "item"); b.type = "button"; b.dataset.id = r.id;
+    if (r.id === openId) b.setAttribute("aria-current", "true");
+    const r1 = el("div", "r1"); r1.appendChild(el("span", "nm", r.name)); r1.appendChild(el("span", "dt", day(r.created_at)));
+    b.appendChild(r1);
+    b.appendChild(el("div", "rl", (r.roles || []).join(" · ") || "No role chosen"));
+    const eng = r.english ? "English " + r.english.split(",")[0].replace(" to ", "–") : "";
+    const yrs = r.years ? r.years + " yrs coaching" : "";
+    const r3 = el("div", "r3"); r3.appendChild(el("span", "mt", [eng, yrs, r.residence].filter(Boolean).join(" · "))); r3.appendChild(pill(r.status));
+    b.appendChild(r3);
+    list.appendChild(b);
+  });
+}
+$("list").addEventListener("click", e => { const b = e.target.closest(".item"); if (b) openDetail(b.dataset.id); });
+["q", "f-role", "f-status"].forEach(id => $(id).addEventListener("input", drawList));
+$("reload").addEventListener("click", load);
+
+function closeDetail() {
+  openId = null; $("cols").classList.remove("open");
+  const d = $("detail"); d.textContent = "";
+  const p = el("p", "got", rows.length ? "Choose a candidate to see the profile and documents." : ""); p.style.margin = "0"; d.appendChild(p);
+  drawList();
+}
+
+async function openDetail(id, keepScroll) {
+  const r = rows.find(x => x.id === id); if (!r) return;
+  openId = id; $("cols").classList.add("open"); drawList();
+  const d = $("detail"); d.textContent = "";
+  const a = r.answers || {};
+
+  const back = el("button", "link", "Back to the list"); back.type = "button"; back.id = "back"; back.addEventListener("click", closeDetail);
+  d.appendChild(back);
+  d.appendChild(el("h2", "", r.name));
+  d.appendChild(el("p", "roles", (r.roles || []).join(" · ")));
+  d.appendChild(el("p", "got", "Received " + day(r.created_at)));
+
+  const cv = typeof cvData === "function" ? cvData(Object.assign({quals: [], jobs: []}, a), "") : {facts: []};
+  if (cv.facts.length) {
+    const f = el("div", "facts");
+    cv.facts.slice(0, 4).forEach(x => { const c = el("div"); c.appendChild(el("b", "", String(x.v))); c.appendChild(el("span", "", x.l)); f.appendChild(c); });
+    d.appendChild(f);
+  }
+
+  // documents: links that work for one hour
+  const docs = el("div", "blk"); docs.appendChild(el("h3", "", "Documents"));
+  const box = el("div", "docs"); docs.appendChild(box); d.appendChild(docs);
+  const paths = [r.cv_path, r.own_cv_path].concat(r.other_paths || []).filter(Boolean);
+  const label = p => p === r.cv_path ? "La Junta CV (PDF)" : p === r.own_cv_path ? "Own CV (" + p.split(".").pop().toUpperCase() + ")" : "Document " + ((r.other_paths || []).indexOf(p) + 1) + " (" + p.split(".").pop().toUpperCase() + ")";
+  const web = u => /^https:\/\/\S+$/i.test(String(u || "").trim()) ? String(u).trim() : "";
+  const link = (text, href) => { const k = el("a", "btn ghost", text); k.href = href; k.target = "_blank"; k.rel = "noopener noreferrer"; return k; };
+  if (!paths.length && !web(r.video_url)) box.appendChild(el("span", "got", "No documents were sent."));
+  if (paths.length) {
+    box.appendChild(el("span", "got", "Opening the documents…"));
+    const s = await db.storage.from("documents").createSignedUrls(paths, 3600);
+    if (openId !== id) return;
+    box.textContent = "";
+    if (s.error) box.appendChild(el("span", "got", "The documents did not open: " + s.error.message));
+    else s.data.forEach((x, i) => { if (x.signedUrl) box.appendChild(link(label(paths[i]), x.signedUrl)); else box.appendChild(el("span", "got", label(paths[i]) + ": not found")); });
+  }
+  if (web(r.video_url)) box.appendChild(link("Teaching video", web(r.video_url)));
+  if (web(a.video_play)) box.appendChild(link("Playing video", web(a.video_play)));
+
+  // La Junta's own handling
+  const work = el("div", "blk"); work.appendChild(el("h3", "", "La Junta's notes"));
+  const grid = el("div", "work");
+  const c1 = el("div"); const l1 = el("label", "", "Status"); l1.htmlFor = "d-status"; const sel = el("select"); sel.id = "d-status";
+  STATUSES.forEach(s => { const o = el("option", "", cap(s)); o.value = s; if (s === r.status) o.selected = true; sel.appendChild(o); });
+  c1.appendChild(l1); c1.appendChild(sel);
+  const c2 = el("div"); const l2 = el("label", "", "Notes, seen only by La Junta"); l2.htmlFor = "d-notes"; const ta = el("textarea"); ta.id = "d-notes"; ta.value = r.notes || "";
+  c2.appendChild(l2); c2.appendChild(ta);
+  grid.appendChild(c1); grid.appendChild(c2); work.appendChild(grid);
+  const saveRow = el("div"); saveRow.style.marginTop = "12px";
+  const save = el("button", "btn", "Save status and notes"); save.type = "button";
+  const smsg = el("p", "msg", ""); smsg.setAttribute("role", "status");
+  save.addEventListener("click", async () => {
+    save.disabled = true; smsg.style.color = "var(--muted)"; smsg.textContent = "Saving…";
+    const u = await db.from("profiles").update({status: sel.value, notes: ta.value}).eq("id", id);
+    save.disabled = false;
+    if (u.error) { smsg.style.color = "var(--warn)"; smsg.textContent = "Not saved: " + u.error.message; return; }
+    r.status = sel.value; r.notes = ta.value; smsg.style.color = "var(--ok)"; smsg.textContent = "Saved."; drawList();
+  });
+  saveRow.appendChild(save); work.appendChild(saveRow); work.appendChild(smsg); d.appendChild(work);
+
+  // everything the candidate wrote
+  const blocks = typeof profileBlocks === "function" ? profileBlocks(Object.assign({quals: [], jobs: []}, a)) : [];
+  blocks.forEach(b => {
+    const k = el("div", "blk"); k.appendChild(el("h3", "", b.title));
+    const dl = el("dl");
+    b.rows.forEach(([lab, v, more]) => { dl.appendChild(el("dt", "", lab)); dl.appendChild(el("dd", "", more ? v + "\n" + more : v)); });
+    k.appendChild(dl); d.appendChild(k);
+  });
+
+  // removal, for a candidate who asks for their details to be deleted
+  const end = el("div", "blk");
+  const del = el("button", "link danger", "Delete this profile and its documents"); del.type = "button";
+  const dmsg = el("p", "msg", ""); dmsg.style.color = "var(--warn)";
+  let armed = 0;
+  del.addEventListener("click", async () => {
+    if (Date.now() - armed > 6000) { armed = Date.now(); del.textContent = "Press again to delete " + r.name + " for good"; setTimeout(() => { if (del.isConnected) del.textContent = "Delete this profile and its documents"; }, 6000); return; }
+    del.disabled = true; dmsg.textContent = "Deleting…";
+    if (paths.length) { const x = await db.storage.from("documents").remove(paths); if (x.error) { dmsg.textContent = "The documents were not deleted: " + x.error.message; del.disabled = false; return; } }
+    const x = await db.from("profiles").delete().eq("id", id);
+    if (x.error) { dmsg.textContent = "The profile was not deleted: " + x.error.message; del.disabled = false; return; }
+    rows = rows.filter(y => y.id !== id); closeDetail();
+  });
+  end.appendChild(del); end.appendChild(dmsg); d.appendChild(end);
+  if (!keepScroll && window.matchMedia("(max-width:899px)").matches) window.scrollTo({top: 0});
+}
+
+// ---------- start ----------
+if (!db) { show("gate"); $("gate-msg").style.color = "var(--warn)"; $("gate-msg").textContent = "The page did not load fully. Reload it."; }
+else {
+  let entered = "none";
+  const go = s => { const k = s ? s.user.id : ""; if (k === entered) return; entered = k; enter(s); };
+  db.auth.onAuthStateChange((event, s) => { setTimeout(() => go(s), 0); });
+  db.auth.getSession().then(r => go(r.data.session));
+}
+</script>
+</body>
+</html>

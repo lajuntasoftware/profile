@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RPP professional profile</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="An application form for padel professionals, run by La Junta with the Registro Profesional de Pádel. A candidate fills in contact details, qualifications, coaching and management experience, languages and availability, and the page builds a formatted CV beside the form to download as a PDF and email. Light document-style page with navy text and both organisations' logos. Also called a candidate profile, coach CV form or job application.">
+<meta name="claude:search" content="An application form for padel professionals, run by La Junta with the Registro Profesional de Pádel. A candidate fills in contact details, qualifications, coaching and management experience, languages and availability, and the page builds a formatted CV beside the form. The candidate adds documents and sends the profile to La Junta. Light document-style page with navy text and both organisations' logos. Also called a candidate profile, coach CV form or job application.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -309,6 +309,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 <style>
 #send{padding-top:8px}
 #send .sec{border-top:1px solid var(--line)}
+input[type=file]{font:400 15px/1.4 var(--font);color:var(--ink);background:var(--sheet);border:1px dashed var(--field);border-radius:8px;padding:10px 12px;width:100%;min-height:54px}
+input[type=file]::file-selector-button{font:600 14px var(--font);color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:8px;padding:7px 12px;margin-right:12px;cursor:pointer}
+input[type=file]:hover{border-color:var(--ink)}
+input[type=file]:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.note{font-size:13px;color:var(--muted);min-height:18px}
+.note.bad{color:var(--warn);font-weight:600}
 .privacy{font-size:15px;max-width:66ch}
 .privacy p{margin:14px 0 8px}
 .privacy ul{margin:0 0 4px;padding-left:20px}
@@ -318,15 +324,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .check input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--ink)}
 .check.miss{color:var(--warn)}
 .missing{border-left:3px solid var(--warn);padding:2px 0 2px 14px;margin:0 0 20px;font-size:15px}
-.missing[hidden]{display:none}
 .missing p{margin:0 0 4px;font-weight:600}
 .missing .link{min-height:36px;padding:4px 0;margin-right:14px;color:var(--warn)}
-.steps{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:18px;counter-reset:s}
-.steps>li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;counter-increment:s}
-.steps>li::before{content:counter(s);width:30px;height:30px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font-weight:600;font-size:14px}
-.steps p{margin:3px 0 8px}
-.attach{margin:0 0 8px;padding-left:20px}
-.attach li{margin:4px 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{font:600 16px var(--font);min-height:48px;padding:0 22px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
 .btn:hover{background:#1B2A49}
 .btn:disabled{opacity:.6;cursor:default}
@@ -334,21 +334,30 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .btn.ghost:hover{background:rgba(16,27,49,.06)}
 .addr{font-weight:600;overflow-wrap:anywhere}
 .pending{display:inline-block;font-size:13px;font-weight:600;color:var(--warn);border:1px dashed var(--warn);border-radius:6px;padding:2px 8px}
-.msg{font-size:15px;font-weight:600;color:var(--ok);min-height:24px;margin:6px 0 0}
-details{margin:18px 0 0;font-size:15px}
-summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
-summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#out{margin-top:12px;min-height:260px;font:400 14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap}
+.msg{font-size:15px;font-weight:600;color:var(--ok);min-height:24px;margin:10px 0 0}
+.includes{font-size:14px;color:var(--muted);margin:6px 0 0;max-width:60ch}
+.sent{border-left:3px solid var(--ok);padding:4px 0 4px 16px;margin:0 0 20px}
+.sent h3{font-size:18px;font-weight:600;margin:0 0 4px}
+.sent p{margin:0 0 6px;font-size:15px;max-width:60ch}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:28px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 </style>
 <div id="send">
   <section class="sec" aria-labelledby="h10">
-    <div class="sec-h"><span class="n">10</span><h2 id="h10">Send your profile</h2></div>
+    <div class="sec-h"><span class="n">10</span><h2 id="h10">Documents and sending</h2></div>
+    <div class="fields">
+      <div class="f wide"><label for="own_cv">Your own CV <span class="help">the one you already have, as a PDF or Word file, up to 10 MB</span></label>
+        <input type="file" id="own_cv" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+        <span class="note" id="own_cv_note" aria-live="polite"></span></div>
+      <div class="f wide"><label for="other_docs">Certificates and other documents <span class="help">optional, up to 5 files, PDF, JPG or PNG, 10 MB each</span></label>
+        <input type="file" id="other_docs" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+        <span class="note" id="other_docs_note" aria-live="polite"></span></div>
+    </div>
     <div class="privacy">
       <p><strong>Who uses your details and why.</strong> La Junta and the Registro Profesional de Pádel use the details in this profile to assess you for roles at padel clubs and to contact you about them. We rely on your consent.</p>
       <ul>
+        <li>When you send your profile, your answers and documents go to La Junta and are stored with its hosting provider, Supabase, in Europe.</li>
+        <li>Part of La Junta's team works in the United States and reads them there.</li>
         <li>We show your profile to a club only after speaking with you and with your agreement.</li>
-        <li>Part of La Junta's team works in the United States, so your details are also handled there.</li>
         <li>We keep your details only while we are considering you for roles. You can ask to see, correct or delete them, or withdraw your consent, at any time by writing to <span class="addr" data-addr></span>.</li>
       </ul>
     </div>
@@ -357,35 +366,32 @@ summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
       <label class="check" id="c2-wrap"><input type="checkbox" id="truth" name="truth" data-single><span>Everything I have written here is true. <abbr class="req" title="required">*</abbr></span></label>
     </div>
     <div class="missing" id="missing" hidden><p>Still needed before you send</p><div id="missing-list"></div></div>
-    <ol class="steps">
-      <li><div><p>Download your CV as a PDF. Nothing leaves this page until you email it yourself.</p>
-        <button type="button" class="btn" id="pdf">Download my CV (PDF)</button>
-        <p class="msg" id="msg" role="status" aria-live="polite"></p></div></li>
-      <li><div><p>Email these two things to <span class="addr" data-addr></span>:</p>
-        <ul class="attach">
-          <li>the PDF you just downloaded</li>
-          <li>your own CV, as a document (PDF or Word)</li>
-        </ul>
-        <p>You can attach your certificates too.</p>
-        <a class="btn ghost" id="mail" href="#" hidden>Open my email app</a></div></li>
-    </ol>
-    <details id="raw"><summary>Problems with the PDF? Send your profile as text</summary>
-      <p>Copy this text and paste it into your email instead.</p>
-      <button type="button" class="btn ghost" id="copy">Copy my profile</button>
-      <p class="msg" id="msg2" role="status" aria-live="polite"></p>
-      <textarea id="out" readonly aria-label="Your profile as text"></textarea></details>
-    <div class="foot"><span>Your answers stay in this browser until you email them.</span>
+    <div class="sent" id="sent" hidden><h3>Your profile is with La Junta</h3><p id="sent-text"></p>
+      <button type="button" class="link" id="again">Change my answers and send again</button></div>
+    <div class="actions">
+      <button type="button" class="btn" id="submit">Send my profile to La Junta</button>
+      <button type="button" class="btn ghost" id="pdf">Download my CV (PDF)</button>
+    </div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <p class="includes">Sending includes your answers, your CV in La Junta's format and the documents you added above.</p>
+    <div class="foot"><span id="foot-note">Your answers are kept in this browser until you send them. Files are not kept: add them again if you reload the page.</span>
       <button type="button" class="link" id="clear">Clear all answers</button></div>
   </section>
 </div>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="profile-model.js"></script>
 <script src="cv-pdf.js"></script>
 <script>
-// The address that receives profiles. While it is empty the page shows "address to be confirmed".
-const SEND_TO = "";
-const KEY = "rpp-lajunta-profile-v1";
+// Where profiles are stored. The key is the publishable one: it is meant to be in a browser, and row level
+// security on the project decides what it may do (send a profile, never read one).
+const SUPABASE_URL = "https://doiqdmfhpkphbvgadxxm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7098Z3lXrQUw-351Cl-2Hg_WiGe-CmV";
+// The address candidates write to about their data. While it is empty the page shows "address to be confirmed".
+const CONTACT_EMAIL = "";
+const KEY = "rpp-lajunta-profile-v1", SENT_KEY = "rpp-lajunta-sent-v1";
 
 const LISTS = {
   quals: {cls: "quals", max: 6, fields: [["title", "Qualification"], ["body", "Awarding body"], ["year", "Year"]]},
@@ -402,7 +408,6 @@ const $ = id => document.getElementById(id);
 let state = {quals: [{}], jobs: [{}]};
 let shown = false;
 
-function has(v) { return Array.isArray(v) ? v.length > 0 : !!(v && String(v).trim()); }
 function filled(k) { return k === "email" ? /\S+@\S+\.\S+/.test(state.email || "") : has(state[k]); }
 
 function controls() { return app.querySelectorAll("input[name],select[name],textarea[name]"); }
@@ -461,102 +466,13 @@ function drawList(name) {
   add.hidden = state[name].length >= def.max;
 }
 
-// One structure feeds both the CV sheet and the text that is copied.
-function model(s) {
-  const out = [];
-  const join = (a, sep) => a.filter(has).join(sep || ", ");
-  const add = (title, rows) => { rows = rows.filter(r => has(r[1])); if (rows.length) out.push({title, rows}); };
-  const rpp = (s.rpp || []).filter(x => x !== "Other").concat(has(s.rpp_other) ? [s.rpp_other] : (s.rpp || []).includes("Other") ? ["Other RPP course"] : []);
-  add("Contact", [["Lives in", s.residence], ["Nationality", s.nationality], ["Mobile", s.phone], ["Email", s.email], ["Profile", s.link]]);
-  add("Certification and education", [
-    ["RPP certification", rpp.join("; ")], ["RPP number", s.rpp_no], ["Latest RPP course", s.rpp_course],
-    ...s.quals.map(q => ["Also holds", join([q.title, q.body, q.year])]),
-    ["Education", join([s.edu_level, s.edu_detail], ": ")]
-  ]);
-  add("Coaching experience", [
-    ["Years coaching", s.years], ["Hours a week now", s.hours], ["Current club", s.current], ["Coaches mostly", (s.groups || []).join(", ")],
-    ...s.jobs.map(j => { const head = join([j.role, j.club, j.place]); return [has(j.dates) ? j.dates : "Club", head || j.did, head ? j.did : ""]; })
-  ]);
-  add("Management experience", [
-    ["Academy led", s.academy], ["Club managed", s.club_managed], ["Events organised", s.events], ["Sales and service", s.sales],
-    ["Booking software", join([(s.software || []).join(", "), s.software_other])]
-  ]);
-  add("Playing career", [["Level", s.level], ["Best ranking", s.ranking], ["Results", s.results], ["Competing now", s.competing]]);
-  add("Languages", [
-    ["English", join([s.english, s.english_cert])], ["Lesson in English", s.teach_en], ["Spanish", s.spanish], ["Other", s.other_lang]
-  ]);
-  add("Availability", [
-    ["For how long", s.length],
-    ["Situation", join([s.situation, s.situation === "Employed" && has(s.notice) ? "notice " + s.notice : ""])],
-    ["Can start", s.start],
-    ["US work permit", s.permit === "Yes" ? join(["Yes", s.permit_detail], ": ") : s.permit],
-    ["Passport", s.passport === "Yes" ? join(["Valid", has(s.passport_expiry) ? "until " + s.passport_expiry : ""], " ") : s.passport === "No" ? "Not valid" : ""],
-    ["Driving licence", s.licence]
-  ]);
-  add("Video and references", [
-    ["Teaching video", s.video_teach], ["Playing video", s.video_play],
-    ["Reference", join([s.ref1_name, s.ref1_role, s.ref1_contact])]
-  ]);
-  add("In their own words", [["Wants", s.want], ["Brings", s.brings]]);
-  return out;
-}
-
-// What the PDF shows a club owner: a few facts first, then the story, with the details in a side column.
-function cvData(s, date) {
-  const join = (a, sep) => a.filter(has).join(sep || ", ");
-  const rpp = (s.rpp || []).filter(x => x !== "Other").concat(has(s.rpp_other) ? [s.rpp_other] : []);
-  const web = u => /^https?:\/\/\S+$/i.test(String(u || "").trim()) ? String(u).trim() : "";
-
-  const facts = [];
-  if (has(s.years)) facts.push({v: s.years, l: "Years coaching"});
-  if (has(s.english)) facts.push({v: s.english.split(",")[0].replace(" to ", "\u2013"), l: "English"});
-  const levels = rpp.map(x => (x.match(/^Level (\d)/) || [])[1]).filter(Boolean).sort();
-  if (levels.length) facts.push({v: "Level " + levels[levels.length - 1], l: "RPP certification"});
-  if (s.situation === "Available now") facts.push({v: "Now", l: "Available"});
-  else if (has(s.start)) facts.push({v: s.start, l: "Available from"});
-  if (facts.length < 4 && has(s.hours)) facts.splice(Math.min(1, facts.length), 0, {v: s.hours, l: "Lesson hours a week"});
-
-  const main = [];
-  const add = (sec) => {
-    sec.paras = (sec.paras || []).filter(has);
-    sec.rows = (sec.rows || []).filter(r => has(r[1]));
-    sec.jobs = (sec.jobs || []).filter(j => has(j.head));
-    if (sec.paras.length || sec.rows.length || sec.jobs.length) main.push(sec);
-  };
-  add({title: "Profile", paras: [s.want, s.brings]});
-  add({title: "Coaching experience",
-    rows: [["Current role", s.current], ["Coaches mostly", (s.groups || []).join(", ")], ["Lesson hours a week", facts.some(f => f.l === "Lesson hours a week") ? "" : s.hours]],
-    jobs: s.jobs.map(j => ({head: join([j.role, j.club]) || j.did, place: j.place, dates: j.dates, did: has(join([j.role, j.club])) ? j.did : ""}))});
-  add({title: "Management experience", rows: [["Academy led", s.academy], ["Club managed", s.club_managed], ["Events organised", s.events],
-    ["Sales and member service", s.sales], ["Booking software", join([(s.software || []).join(", "), s.software_other])]]});
-  add({title: "Playing career", rows: [["Level", s.level], ["Best ranking", s.ranking], ["Notable results", s.results], ["Competing now", s.competing === "Yes" ? "Yes" : ""]]});
-  add({title: "Reference", rows: [["Referee", has(s.ref1_name) ? s.ref1_name : join([s.ref1_role, s.ref1_contact], "\n"), has(s.ref1_name) ? join([s.ref1_role, s.ref1_contact], "\n") : ""]]});
-
-  const side = [];
-  const sideAdd = (title, items) => { items = items.filter(i => has(i.v)); if (items.length) side.push({title, items}); };
-  sideAdd("Contact and links", [{l: "Lives in", v: s.residence}, {l: "Nationality", v: s.nationality}, {l: "Mobile", v: s.phone}, {l: "Email", v: s.email},
-    web(s.link) ? {l: "Online", v: "Open profile", url: web(s.link)} : {l: "Online", v: s.link},
-    web(s.video_teach) ? {l: "Teaching video", v: "Watch teaching video", url: web(s.video_teach)} : {l: "Teaching video", v: s.video_teach},
-    web(s.video_play) ? {l: "Playing video", v: "Watch playing video", url: web(s.video_play)} : {l: "Playing video", v: s.video_play}]);
-  sideAdd("Languages", [{l: "English", v: join([s.english, s.english_cert])}, {l: "Teaching a full lesson in English", v: s.teach_en}, {l: "Spanish", v: s.spanish}, {l: "Other", v: s.other_lang}]);
-  sideAdd("Certification", [{l: "RPP, Registro Profesional de P\u00e1del", v: join([rpp.join("\n"), has(s.rpp_course) && rpp.length ? s.rpp_course : ""], "\n")},
-    ...s.quals.map(q => ({l: "Qualification", v: join([q.title, q.body, q.year])})), {l: "Education", v: join([s.edu_level, s.edu_detail], ": ")}]);
-  sideAdd("Availability", [{l: "Commitment", v: s.length},
-    {l: "Current situation", v: join([s.situation, s.situation === "Employed" && has(s.notice) ? "notice " + s.notice : ""])},
-    s.situation === "Available now" ? {l: "", v: ""} : {l: "Can start", v: s.start},
-    {l: "US work permit", v: s.permit === "Yes" ? join(["Yes", s.permit_detail], ": ") : s.permit === "No" ? "Arranged by La Junta" : ""},
-    {l: "Documents", v: join([s.passport === "Yes" ? join(["Passport valid", has(s.passport_expiry) ? "until " + s.passport_expiry : ""], " ") : "", s.licence === "Yes" ? "Driving licence" : ""], " \u00b7 ")}]);
-
-  return {name: s.name || "", roles: (s.roles || []).join(" \u00b7 "), date, facts, main, side};
-}
-
 function drawCV() {
   const name = $("cv-name"), role = $("cv-role"), body = $("cv-body");
   name.textContent = has(state.name) ? state.name : "Your name";
   name.classList.toggle("empty", !has(state.name));
   role.textContent = has(state.roles) ? state.roles.join(" · ") : "The role you want";
   role.classList.toggle("empty", !has(state.roles));
-  const blocks = model(state);
+  const blocks = profileBlocks(state);
   body.textContent = "";
   if (!blocks.length) {
     const p = document.createElement("p");
@@ -574,17 +490,6 @@ function drawCV() {
     });
     div.appendChild(dl); body.appendChild(div);
   });
-}
-
-function toText() {
-  const today = new Date().toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"});
-  const lines = ["PROFESSIONAL PROFILE | RPP and La Junta", "", "Name: " + (state.name || ""), "Role wanted: " + (state.roles || []).join(", ")];
-  model(state).forEach(b => {
-    lines.push("", b.title.toUpperCase());
-    b.rows.forEach(([k, v, detail]) => lines.push(k + ": " + String(has(detail) ? v + ". " + detail : v).replace(/\s*\n\s*/g, " ")));
-  });
-  lines.push("", "CONSENT", "Agreed to the use of these details by La Junta and the RPP, and confirmed they are true, on " + today + ".");
-  return lines.join("\n");
 }
 
 function missing() { return REQUIRED.filter(r => !filled(r[0])); }
@@ -611,18 +516,6 @@ function drawMissing() {
   box.hidden = miss.length === 0;
 }
 
-function drawSend() {
-  const text = toText();
-  $("out").value = text;
-  const mail = $("mail");
-  if (SEND_TO) {
-    const subject = "Professional profile: " + (state.name || "");
-    const body = "Attached: my professional profile (PDF) and my own CV.\n\n" + (state.name || "") + "\n" + (state.phone || "");
-    mail.href = "mailto:" + SEND_TO + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-    mail.hidden = false;
-  }
-}
-
 let saveTimer;
 function save() {
   clearTimeout(saveTimer);
@@ -634,13 +527,13 @@ function save() {
 
 function refresh() {
   state = collect();
-  drawCV(); drawProgress(); drawMissing(); drawSend(); save();
+  drawCV(); drawProgress(); drawMissing(); save();
 }
 
 app.addEventListener("input", e => {
   const d = e.target.dataset;
   if (d && d.list) state[d.list][+d.i][d.f] = e.target.value;
-  $("msg").textContent = ""; $("msg2").textContent = "";
+  if (e.target.type !== "file") $("msg").textContent = "";
   refresh();
 });
 app.addEventListener("change", refresh);
@@ -666,21 +559,44 @@ app.addEventListener("click", e => {
 
 $("jump-cv").addEventListener("click", () => { $("cv").scrollIntoView({block: "start"}); $("cv").focus({preventScroll: true}); });
 
-function say(id, text, ok) { const m = $(id); m.style.color = ok ? "var(--ok)" : "var(--warn)"; m.textContent = text; }
+function say(text, ok) { const m = $("msg"); m.style.color = ok ? "var(--ok)" : "var(--warn)"; m.textContent = text; }
 
 // Shows what is still needed. Returns true when the profile can go out.
-function ready(msgId) {
+function ready() {
   shown = true; refresh();
   const miss = missing();
-  if (miss.length) { say(msgId, "Fill in the answers listed above first.", false); return false; }
-  if (!state.consent || !state.truth) { say(msgId, "Tick both boxes above first.", false); return false; }
+  if (miss.length) { say("Fill in the answers listed above first.", false); return false; }
+  if (!state.consent || !state.truth) { say("Tick both boxes above first.", false); return false; }
   return true;
 }
 
-// Inside Claude a page may only save files through the downloads capability; on its own website it saves directly.
+// Inside Claude a page may only save files through the downloads capability, and it cannot reach the profile store.
 const inClaude = !!(window.claude && typeof window.claude.use === "function");
 let downloads = null;
 if (inClaude) window.claude.use("downloads").then(d => { downloads = d; }).catch(() => {});
+const store = !inClaude && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false}}) : null;
+
+// Documents the candidate adds. They live in memory only, never in the saved answers.
+const MAX_FILE = 10 * 1024 * 1024, MAX_OTHER = 5;
+const TYPES = {pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png"};
+const mb = n => (n / 1048576).toFixed(n < 1048576 ? 2 : 1) + " MB";
+function checkFile(file, allowed) {
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  if (!allowed.includes(ext)) return {error: file.name + " is not a " + allowed.join(", ").toUpperCase() + " file."};
+  if (file.size > MAX_FILE) return {error: file.name + " is " + mb(file.size) + ". The limit is 10 MB."};
+  if (!file.size) return {error: file.name + " is empty."};
+  return {ext, type: TYPES[ext]};
+}
+function pickFiles(inputId, noteId, allowed, max) {
+  const input = $(inputId), note = $(noteId), files = [...input.files];
+  const bad = files.map(f => checkFile(f, allowed).error).filter(Boolean);
+  if (files.length > max) bad.unshift("Add up to " + max + " files.");
+  note.classList.toggle("bad", bad.length > 0);
+  if (bad.length) { note.textContent = bad[0] + " Choose again."; input.value = ""; return; }
+  note.textContent = files.length ? files.map(f => f.name + " (" + mb(f.size) + ")").join(", ") : "";
+}
+$("own_cv").addEventListener("change", () => pickFiles("own_cv", "own_cv_note", ["pdf", "doc", "docx"], 1));
+$("other_docs").addEventListener("change", () => pickFiles("other_docs", "other_docs_note", ["pdf", "jpg", "jpeg", "png"], MAX_OTHER));
 
 let pdfAssets = null;
 async function loadPdfAssets() {
@@ -698,39 +614,85 @@ async function loadPdfAssets() {
   pdfAssets = {lj, fonts};
   return pdfAssets;
 }
+const today = () => new Date().toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"});
+const pdfReady = () => !!(window.jspdf && window.jspdf.jsPDF) && typeof buildCvPdf === "function";
+async function makePdf() { return buildCvPdf(window.jspdf.jsPDF, cvData(state, today()), await loadPdfAssets()); }
+function pdfName() {
+  const safe = String(state.name || "profile").normalize("NFKD").replace(/[^A-Za-z0-9 ]/g, "").trim().replace(/\s+/g, "_") || "profile";
+  return "LaJunta_CV_" + safe + ".pdf";
+}
 
 $("pdf").addEventListener("click", async () => {
-  if (!ready("msg")) return;
-  const fallback = " Open \u201cProblems with the PDF?\u201d below and send your profile as text.";
-  if (!(window.jspdf && window.jspdf.jsPDF) || typeof buildCvPdf !== "function") { say("msg", "The PDF tool did not load. Reload the page and try again." + fallback, false); return; }
-  if (inClaude && !downloads) { say("msg", "This view cannot save files." + fallback, false); return; }
-  const btn = $("pdf"); btn.disabled = true; say("msg", "Preparing your PDF\u2026", true);
+  if (!ready()) return;
+  if (!pdfReady()) { say("The PDF tool did not load. Reload the page and try again.", false); return; }
+  if (inClaude && !downloads) { say("This view cannot save files. Open the form on the La Junta website.", false); return; }
+  const btn = $("pdf"); btn.disabled = true; say("Preparing your PDF\u2026", true);
   try {
-    const assets = await loadPdfAssets();
-    const today = new Date().toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"});
-    const doc = buildCvPdf(window.jspdf.jsPDF, cvData(state, today), assets);
-    const safe = String(state.name || "profile").normalize("NFKD").replace(/[^A-Za-z0-9 ]/g, "").trim().replace(/\s+/g, "_") || "profile";
-    const filename = "LaJunta_CV_" + safe + ".pdf";
+    const doc = await makePdf(), filename = pdfName();
     if (inClaude) await downloads.save({filename, data: doc.output("blob")});
     else doc.save(filename);
-    say("msg", "Your PDF is saved as " + filename + ". Now email it to " + (SEND_TO || "La Junta") + " with your own CV.", true);
+    say("Your CV is saved as " + filename + ".", true);
   } catch (err) {
-    say("msg", err && err.code === "declined" ? "The download was cancelled. Press the button to try again." : "The PDF could not be made." + fallback, false);
+    say(err && err.code === "declined" ? "The download was cancelled. Press the button to try again." : "The PDF could not be made. Reload the page and try again.", false);
   }
   btn.disabled = false;
 });
 
-$("copy").addEventListener("click", async () => {
-  if (!ready("msg2")) return;
-  const text = toText();
-  const to = SEND_TO ? "an email to " + SEND_TO + "." : "your email to La Junta.";
+$("submit").addEventListener("click", async () => {
+  if (!ready()) return;
+  if (inClaude) { say("Sending works on the La Junta website, not inside Claude.", false); return; }
+  if (!store || !pdfReady()) { say("The page did not load fully. Reload it and try again: your answers are kept.", false); return; }
+  const own = $("own_cv").files[0] || null, others = [...$("other_docs").files];
+  const btn = $("submit"); btn.disabled = true;
+  const put = async (path, body, type) => {
+    const r = await store.storage.from("documents").upload(path, body, {contentType: type});
+    if (r.error) throw new Error(r.error.message || "upload refused");
+    return path;
+  };
   try {
-    await navigator.clipboard.writeText(text);
-    say("msg2", "Copied. Now paste it into " + to, true);
+    say("Preparing your CV\u2026", true);
+    const pdf = (await makePdf()).output("blob");
+    const id = crypto.randomUUID();
+    say("Sending your CV\u2026", true);
+    const cv_path = await put(id + "/la-junta-cv.pdf", pdf, "application/pdf");
+    let own_cv_path = null; const other_paths = [];
+    if (own) { say("Sending " + own.name + "\u2026", true); const c = checkFile(own, ["pdf", "doc", "docx"]); own_cv_path = await put(id + "/own-cv." + c.ext, own, c.type); }
+    for (let n = 0; n < others.length; n++) {
+      say("Sending " + others[n].name + "\u2026", true);
+      const c = checkFile(others[n], ["pdf", "jpg", "jpeg", "png"]);
+      other_paths.push(await put(id + "/document-" + (n + 1) + "." + c.ext, others[n], c.type));
+    }
+    say("Sending your answers\u2026", true);
+    const rpp = (state.rpp || []).filter(x => x !== "Other").concat(has(state.rpp_other) ? [state.rpp_other] : []);
+    const web = /^https?:\/\/\S+$/i.test(String(state.video_teach || "").trim()) ? state.video_teach.trim() : null;
+    const row = {id, name: state.name.trim(), email: state.email.trim(), phone: state.phone || null, residence: state.residence || null, nationality: state.nationality || null,
+      roles: state.roles || [], english: state.english || null, rpp, years: state.years || null,
+      start_date: state.situation === "Available now" ? "Now" : (state.start || null), video_url: web,
+      answers: Object.assign({}, state, {sent_on: today()}), cv_path, own_cv_path, other_paths};
+    const r = await store.from("profiles").insert(row);
+    if (r.error) throw new Error(r.error.message || "not saved");
+    try { localStorage.setItem(SENT_KEY, JSON.stringify({on: today(), email: row.email, files: (own ? 1 : 0) + others.length})); } catch (e) {}
+    $("own_cv").value = ""; $("other_docs").value = ""; $("own_cv_note").textContent = ""; $("other_docs_note").textContent = "";
+    say("", true); drawSent();
+    $("sent").scrollIntoView({block: "center"});
   } catch (err) {
-    const out = $("out"); out.focus(); out.select();
-    say("msg2", "Your browser blocked the copy. The text is selected below: copy it by hand and paste it into " + to, false);
+    say("Your profile was not sent (" + (err && err.message ? err.message : "no connection") + "). Check your connection and press the button again: your answers are kept.", false);
   }
+  btn.disabled = false;
+});
+
+// After sending: say so, and keep the way back open.
+function drawSent() {
+  let sent = null;
+  try { sent = JSON.parse(localStorage.getItem(SENT_KEY) || "null"); } catch (e) {}
+  $("sent").hidden = !sent;
+  $("submit").hidden = !!sent;
+  document.querySelector(".includes").hidden = !!sent;
+  if (sent) $("sent-text").textContent = "Sent on " + sent.on + (sent.files ? ", with " + sent.files + (sent.files === 1 ? " document" : " documents") : "") + ". We will write to " + sent.email + " if your profile fits a role. You can still download your CV below.";
+}
+$("again").addEventListener("click", () => {
+  try { localStorage.removeItem(SENT_KEY); } catch (e) {}
+  drawSent(); $("submit").focus();
 });
 
 let clearArmed = 0;
@@ -740,8 +702,9 @@ $("clear").addEventListener("click", e => {
   clearArmed = 0; b.textContent = "Clear all answers";
   state = {quals: [{}], jobs: [{}]}; shown = false;
   apply(state); drawList("quals"); drawList("jobs");
-  try { localStorage.removeItem(KEY); } catch (err) {}
-  refresh(); $("msg").textContent = ""; $("msg2").textContent = "";
+  try { localStorage.removeItem(KEY); localStorage.removeItem(SENT_KEY); } catch (err) {}
+  $("own_cv").value = ""; $("other_docs").value = ""; $("own_cv_note").textContent = ""; $("other_docs_note").textContent = "";
+  refresh(); drawSent(); $("msg").textContent = "";
   window.scrollTo({top: 0});
 });
 
@@ -755,11 +718,11 @@ function start(kept) {
   }
   drawList("quals"); drawList("jobs");
   document.querySelectorAll("[data-addr]").forEach(el => {
-    if (SEND_TO) el.textContent = SEND_TO;
+    if (CONTACT_EMAIL) el.textContent = CONTACT_EMAIL;
     else { el.textContent = "address to be confirmed"; el.className = "pending"; }
   });
   state = collect();
-  drawCV(); drawProgress(); drawMissing(); drawSend();
+  drawCV(); drawProgress(); drawMissing(); drawSent();
 }
 
 const hot = window.claude && window.claude.hot;
