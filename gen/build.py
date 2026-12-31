@@ -4,7 +4,7 @@ offer.html and hiring.html. One header, one footer and one stylesheet (careers.c
 import pathlib, html
 
 HERE = pathlib.Path(__file__).resolve().parent
-SITE = HERE.parent / "site"
+SITE = HERE.parent / "site" if (HERE.parent / "site").is_dir() else HERE.parent   # the repository keeps the pages at its root
 FORM = "./"          # the profile form
 HOME = "careers.html"
 BASE = "https://lajuntasoftware.github.io/profile/"

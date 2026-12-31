@@ -39,6 +39,6 @@ GitHub Pages serves the `main` branch from the root folder.
 ## Careers pages (preview)
 
 `careers.html` (home), `roles.html`, `locations.html`, `offer.html` and `hiring.html` share `careers.css` and the pictures in `img/`.
-They are written by `gen/build.py` (run `python3 gen/build.py` from a checkout laid out as `site/` + `gen/`, or edit the pages directly for a small change).
+They are written by `gen/build.py`: change the text there and run `python3 gen/build.py` to write the five pages again.
 The two maps come from `gen/maps.mjs` (Natural Earth data through the `world-atlas` and `us-atlas` npm packages).
 All five pages carry `noindex` until they replace the form as the front page.
