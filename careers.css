@@ -228,6 +228,9 @@ ul,ol{padding:0;list-style:none}
   .rung-pay b{font-size:44px}
   .hero h1{font-size:48px}
 }
+@media (max-width:1100px){
+  .hero h1{font-size:44px}
+}
 @media (max-width:1000px){
   .nav,.bar .apply{display:none}
   .menu{display:block}
