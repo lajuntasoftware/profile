@@ -51,6 +51,14 @@ a{color:inherit}
 .facts div{padding:18px 20px 26px 0}
 .facts b{display:block;font-size:30px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
 .facts span{display:block;font-size:14.5px;line-height:1.35;margin-top:4px;color:rgba(255,255,255,.85)}
+@media (min-width:821px) and (max-width:1300px){
+  .hero-art{background-position:right -110px center}
+  .hero-art::after{background:linear-gradient(90deg,var(--ink) 0%,var(--ink) 38%,rgba(20,34,58,.88) 50%,rgba(20,34,58,.28) 63%,rgba(20,34,58,0) 74%)}
+  .hero h1{font-size:54px}
+  .pitch{max-width:500px}
+  .facts{max-width:500px}
+}
+@media (min-width:821px) and (max-width:1000px){.hero h1{font-size:46px}.pitch,.facts{max-width:420px}.hero-art{background-position:right -160px center}}
 @media (max-width:820px){
   .hero-art{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:4/3;background-position:78% center;order:2}
   .hero-art::after{background:linear-gradient(180deg,var(--ink) 0%,rgba(20,34,58,0) 22%)}
