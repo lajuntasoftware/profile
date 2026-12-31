@@ -11,6 +11,8 @@ BASE = "https://lajuntasoftware.github.io/profile/"
 
 NAV = [("roles.html", "Roles"), ("locations.html", "Where we work"), ("offer.html", "What we offer"), ("hiring.html", "How we hire")]
 
+import hashlib
+CSSV = hashlib.sha256((SITE / "careers.css").read_bytes()).hexdigest()[:8]   # a new address whenever the styles change, so no visitor keeps an old copy
 ATLANTIC = (HERE / "maps" / "atlantic.svg").read_text()
 COAST = (HERE / "maps" / "coast.svg").read_text()
 
@@ -100,7 +102,7 @@ def page(fname, title, desc, body):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="careers.css">
+<link rel="stylesheet" href="careers.css?v={CSSV}">
 </head>
 <body>
 {body}
