@@ -17,6 +17,9 @@ ATLANTIC = (HERE / "maps" / "atlantic.svg").read_text()
 COAST = (HERE / "maps" / "coast.svg").read_text()
 
 
+BODIES = {}
+
+
 def pay(amount):
     return f"<b>${amount}<small>+</small></b>"
 
@@ -111,6 +114,7 @@ def page(fname, title, desc, body):
 </html>
 """
     (SITE / fname).write_text(doc, encoding="utf-8")
+    BODIES[fname] = body
     return len(doc)
 
 
@@ -343,6 +347,71 @@ def hiring():
                 "How La Junta hires padel professionals for clubs in the United States, what to have ready and common questions.", body)
 
 
+# --------------------------------------------------------------------------------------- review copy
+REVIEW = [("careers.html", "home", "Portada"), ("roles.html", "roles", "Roles"), ("locations.html", "where-we-work", "Where we work"),
+          ("offer.html", "what-we-offer", "What we offer"), ("hiring.html", "how-we-hire", "How we hire")]
+
+
+def review():
+    """One page with the five pages one after another, for comments in Claude. Written to ../review/index.html."""
+    import re, shutil
+    out = HERE.parent / "review"
+    (out / "img").mkdir(parents=True, exist_ok=True)
+    for f in ("careers.css", "lj-cream.png", "rpp.png"):
+        shutil.copy(SITE / f, out / f)
+    for f in (SITE / "img").glob("*.jpg"):
+        if f.name != "og.jpg":
+            shutil.copy(f, out / "img" / f.name)
+    anchors = {f: a for f, a, _ in REVIEW}
+    jump = " · ".join(f'<a href="#{a}">{t}</a>' for _, a, t in REVIEW)
+    parts = []
+    for n, (fname, anchor, label) in enumerate(REVIEW, 1):
+        b = BODIES[fname]
+        for f, a in anchors.items():
+            b = b.replace(f'href="{f}"', f'href="#{a}"')
+        b = b.replace(f'href="{FORM}"', f'href="{BASE}"')
+        b = b.replace('id="go"', f'id="go-{n}"').replace('aria-labelledby="go"', f'aria-labelledby="go-{n}"')
+        b = b.replace("<main>", "<div>").replace("</main>", "</div>")
+        if n > 1:
+            b = re.sub(r'id="(why|offer|where|path)"', "", b)
+        parts.append(f'<div class="rv-page" id="{anchor}"><p class="rv-label"><b>{n} / {len(REVIEW)}</b> {label} <span>{fname}</span></p>\n{b}\n</div>')
+    f = foot()
+    for fn, a in anchors.items():
+        f = f.replace(f'href="{fn}"', f'href="#{a}"')
+    f = f.replace(f'href="{FORM}"', f'href="{BASE}"')
+    doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Junta careers: copia de revisión</title>
+<meta name="claude:search" content="Review copy of the La Junta careers website. Its five pages (home, roles, where we work, what we offer, how we hire) are shown one after another on a single page so they can be read and commented on. White page with navy bands, illustrations of padel coaches and two maps.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="careers.css">
+<style>
+.rv-top{{background:#F1EEE7;color:#14223A;font-size:15px;line-height:1.5;padding:14px 24px;border-bottom:1px solid #D7DCE3}}
+.rv-top b{{font-weight:600}}
+.rv-top a{{font-weight:600;text-underline-offset:4px}}
+.rv-label{{background:#F1EEE7;color:#14223A;font-size:14px;padding:9px 24px;border-top:1px solid #D7DCE3;border-bottom:1px solid #D7DCE3}}
+.rv-label b{{font-weight:600;margin-right:8px}}
+.rv-label span{{color:#55627A;margin-left:8px}}
+.rv-page{{scroll-margin-top:0}}
+</style>
+</head>
+<body>
+<div class="rv-top" lang="es"><b>Copia de revisión.</b> Las cinco páginas de la web van una detrás de otra para poder comentar sobre cualquier punto. Ir a: {jump}</div>
+{chr(10).join(parts)}
+{f}
+</body>
+</html>
+"""
+    (out / "index.html").write_text(doc, encoding="utf-8")
+    return len(doc)
+
+
 if __name__ == "__main__":
-    for f in (home, roles, locations, offer, hiring):
+    for f in (home, roles, locations, offer, hiring, review):
         print(f.__name__, f())
